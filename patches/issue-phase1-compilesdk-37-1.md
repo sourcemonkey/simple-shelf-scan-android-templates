@@ -34,6 +34,8 @@ compileSdk {
 - `build-tools/36.0.0`（AGP 9.5.3 が要求）
 - `platforms/android-37.1`（上記の compileSdk 変更で要求）
 
+Phase 2 でもこの `compileSdk`（37.1）のまま、KSP・Room・Coil を足して `bin/ci` が終了コード 0 だった（`app/build.gradle.kts` の該当部分は変えていない）。
+
 ## 選択肢
 1. compileSdk を 37.1 に上げる（推奨）。`docs/setup.md` の「バージョン」の表と `app/build.gradle.kts` の表、`bin/setup-sdk.sh` の `PACKAGES`（`platforms;android-37.1`、必要なら `build-tools;36.0.0`）、`bin/doctor.sh` の検査を揃え、AGP 9 の書式（`compileSdk { version = release(37) { minorApiLevel = 1 } }`）を docs に書く。targetSdk・エミュレータのイメージは 37 のまま。
 2. Compose BOM を compileSdk 37 で通る版に下げる。`libs.versions.toml` の `composeBom` と、他のライブラリが BOM 経由で連鎖していないかを確かめる。
