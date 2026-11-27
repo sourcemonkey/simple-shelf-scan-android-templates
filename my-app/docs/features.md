@@ -98,7 +98,7 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 
 - 見出し「スキャン」（`TopAppBar`）
 - 1 行のボタン: 「カメラを起動」（`Button`）「停止」（`OutlinedButton`。起動するまで押せない）
-- プレビュー（幅いっぱい・高さ 240dp。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く）
+- プレビュー（左右の余白の内側いっぱい・高さ 240dp・角丸 12dp（`shapes.medium`）。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く）
 - 状態表示（`liveRegion = Polite`）
 - 結果カード（`cancelable = true`）
 

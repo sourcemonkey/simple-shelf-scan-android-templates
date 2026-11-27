@@ -10,12 +10,13 @@
 
 ## 実行手順
 
-1. 依存の「DB」「テスト」と「画像」の `coil-compose`（`coil-network-okhttp` は Phase 3）を足す（プラグインと設定は Phase 1 で入れてある）。
+1. 依存の「DB」、「テスト」の `junit`・`kotlinx-coroutines-test`（`okhttp-mockwebserver` は Phase 3）、「画像」の `coil-compose`
+   （`coil-network-okhttp` は Phase 3）を足す（プラグインと設定は Phase 1 で入れてある）。
 2. `data/`: `Book`、`BookDao`、`AppDatabase`、`BookRepository`（登録・削除）。`domain/`: `Isbn`、`MetadataSource`、`BookInput`・`BookValidator`。
    `AppContainer` に `AppDatabase` と `BookRepository` を持たせる。
 3. `ui/Routes.kt` に `BooksRoute`・`BookDetailRoute`・`BookNewRoute`、`ShelfScanApp` に下部タブ・`NavHost`・`SnackbarHost`。
    下部タブはこの時点では「本棚」だけ（タブの並びをリストで持ち、Phase 3・4 で足す）。`LookupRoute`・`ScanRoute` は作らない。
-4. 本棚・詳細・手入力で登録の画面と ViewModel。文言は `strings.xml`。登録画面の「ISBN で探す」ボタンは Phase 3 で足す。
+4. 本棚（Phase 1 の `BooksScreen` に一覧を足す。FAB は `ShelfScanApp` の `Scaffold` に置く）・詳細・手入力で登録の画面と ViewModel。文言は `strings.xml`。登録画面の「ISBN で探す」ボタンは Phase 3 で足す。
    表紙は `coverUrl` があれば Coil で出す（URL の読み込みは Phase 3 で `coil-network-okhttp` を足すまで出ない）。
 5. テスト: `Isbn`・`BookValidator`（`docs/spec.md`「テスト」の項目）。
 6. `./gradlew ktlintFormat` → `bin/ci`。終了コード 0 になるまで直す。

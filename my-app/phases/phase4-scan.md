@@ -4,7 +4,7 @@
 
 ## 読む docs
 
-`docs/features.md`（「バーコードスキャン」）、`docs/setup.md`（「自分の端末へ入れる」「エミュレータ」）、`docs/spec.md`（「画面と遷移」の表）。
+`docs/features.md`（「バーコードスキャン」）、`docs/setup.md`（「自分の端末へ入れる」「エミュレータ」）、`docs/spec.md`（「画面と遷移」の表、「レイアウトの共通値」）。
 
 ## 実行手順
 

@@ -6,7 +6,7 @@
 
 ## 読む docs
 
-`docs/setup.md`（全体）、`docs/spec.md`（「パッケージ構成」の表と箇条書き、「画面と遷移」の本棚の見出しと 0 件の文言）。
+`docs/setup.md`（全体）、`docs/spec.md`（「パッケージ構成」の表と箇条書き、「画面と遷移」の箇条書きと本棚の見出し・0 件の文言、「レイアウトの共通値」）。
 
 ## 前提
 
@@ -21,8 +21,10 @@
    依存は「基本」「Compose」「状態・遷移」だけを足す（残りは使うフェーズで足す）。API キーの読み込みと `buildConfigField` は Phase 3 で足す。
 3. `AndroidManifest.xml`（`ShelfScanApplication`・`MainActivity`、テーマ、`INTERNET` 権限はまだ足さない）、
    `res/values/strings.xml`（`app_name`）・`src/debug/res/values/strings.xml`、テーマ（`ui/theme/`）、ランチャーアイコン。
-4. `ShelfScanApplication`（空の `AppContainer` を持つ）、`MainActivity`、`ui/ShelfScanApp`。
-   この時点の `ShelfScanApp` は `Scaffold` + `TopAppBar`「本棚」と、中央に「蔵書がありません。」だけを出す（遷移・下部タブは Phase 2）。
+4. `ShelfScanApplication`（空の `AppContainer` を持つ）、`MainActivity`、`ui/ShelfScanApp`、`ui/books/BooksScreen`。
+   `docs/spec.md`「画面と遷移」の `Scaffold` の分担に従い、`ShelfScanApp` の `Scaffold` は `BooksScreen` を出すだけにする
+   （下部タブ・`NavHost`・`SnackbarHost`・FAB は Phase 2）。`BooksScreen` は自分の `Scaffold` で `TopAppBar`「本棚」と、
+   中央に「蔵書がありません。」だけを出す（一覧は Phase 2）。
 5. `./gradlew assembleDebug` → `./gradlew ktlintFormat` → `./gradlew ktlintCheck lintDebug assembleDebug`。終了コード 0 になるまで直す。
 6. エミュレータで確かめる: `bin/emulator.sh start` → `bin/emulator.sh install` → `bin/emulator.sh launch` →
    `bin/emulator.sh dump` に「本棚」と「蔵書がありません。」があること。`bin/emulator.sh logcat` が空であること。
@@ -39,4 +41,4 @@
 
 ## やらないこと
 
-下部タブ・遷移・Room・テスト・蔵書の画面（Phase 2）、外部 API と API キー（Phase 3）、カメラ（Phase 4）。
+下部タブ・遷移・Room・テスト・本棚の一覧・詳細・登録の画面（Phase 2）、外部 API と API キー（Phase 3）、カメラ（Phase 4）。

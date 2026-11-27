@@ -67,7 +67,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | `BookDetailRoute(id: Long)` | 詳細 | 隠す |
 | `BookNewRoute(isbn: String? = null)` | 手入力で登録 | 隠す |
 
-- 起動直後は本棚。下部タブは `NavigationBar`。アイコンは 本棚=`Icons.AutoMirrored.Filled.LibraryBooks`、
+- 起動直後は本棚。下部タブは `NavigationBar` で、並びは 本棚・スキャン・ISBN で探す（まだ無い画面のタブは出さずに詰める）。アイコンは 本棚=`Icons.AutoMirrored.Filled.LibraryBooks`、
   スキャン=`Icons.Filled.QrCodeScanner`、ISBN で探す=`Icons.Filled.Search`。タブの切り替えは各タブの状態を保つ
   （`popUpTo(startDestination) { saveState = true }`・`launchSingleTop`・`restoreState`）。
 - 各画面の上部は `TopAppBar`（見出しは下表）。下部タブを隠す画面は左に戻るボタン（`contentDescription`「戻る」）。
@@ -90,7 +90,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 要素 | 内容 |
 |---|---|
 | 見出し | 書名 |
-| 表紙 | 上部中央に幅 160dp・縦横比 5:7（無ければ同じ大きさの `surfaceVariant` の箱） |
+| 表紙 | 上部中央に幅 160dp・縦横比 5:7（無ければ同じ大きさの `surfaceVariant` の箱）。表紙と最初の項目の間は 24dp |
 | 項目 | ISBN・書名・著者・出版社・出版日・取得元 を「ラベル / 値」で縦に並べる。値が無い項目は「—」。取得元は `manual`=手入力、`ndl`=国立国会図書館サーチ、`google`=Google Books |
 | ボタン | 「削除」（`TextButton`、文字色は `error`） |
 | 削除の確認 | `AlertDialog`「削除しますか？」、確定「削除」・取り消し「キャンセル」。削除したら本棚へ戻り、スナックバー「削除しました: <書名>」 |
@@ -113,6 +113,23 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 ### スキャン（`ScanRoute`）
 
 `docs/features.md`「バーコードスキャン」を参照。
+
+## レイアウトの共通値
+
+値は Material 3 の既定に合わせる。各画面の表に書いた寸法がこれより優先する。文字の大きさ・色・横向きは Material 3 の既定のまま。
+
+| 対象 | 値 |
+|---|---|
+| 画面の左右の余白 | 16dp（`ListItem` は自前で 16dp を持つので、一覧には付けない） |
+| 見出し（`TopAppBar`）の直下・画面の下端 | 16dp |
+| 要素の縦の間隔 | 同じまとまりの中は 8dp、まとまりの間は 16dp |
+| フォームの入力欄 | 幅いっぱい、欄の間は 8dp |
+| ボタンの並び | 横に並べ、間は 8dp。フォームと結果カードのボタンは右寄せ |
+| `Card` の内側 | 16dp。表紙と文字の間は 16dp、文字の行の間は 4dp |
+| 表紙の角 | 4dp の角丸（`MaterialTheme.shapes.extraSmall`） |
+| 「ラベル / 値」の並び（詳細） | ラベルは `labelMedium`・`onSurfaceVariant`、値は `bodyLarge`。ラベルと値の間は 2dp、項目の間は 12dp |
+| FAB があるときの一覧 | `LazyColumn` の `contentPadding` の下を 88dp にする（最後の行が FAB に隠れない） |
+| 押せる要素の大きさ | 最小 48dp（Material の既定のコンポーネントを使えば満たす） |
 
 ## テスト（`app/src/test/`。JUnit 4 の JVM テストだけ）
 

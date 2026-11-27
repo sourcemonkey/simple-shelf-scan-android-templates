@@ -4,12 +4,12 @@
 
 ## 読む docs
 
-`docs/features.md`（「書誌情報の取得」全体）、`docs/setup.md`（「Google Books API キー」、依存の「HTTP・JSON」「画像」）、
-`docs/spec.md`（「画面と遷移」の表と箇条書き、「手入力で登録」の「ISBN で探す」）。
+`docs/features.md`（「書誌情報の取得」全体）、`docs/setup.md`（「Google Books API キー」、依存の「HTTP・JSON」「画像」「テスト」）、
+`docs/spec.md`（「画面と遷移」の表と箇条書き、「手入力で登録」の「ISBN で探す」、「レイアウトの共通値」）。
 
 ## 実行手順
 
-1. 依存の `okhttp`・`kotlinx-serialization-json`・`coil-network-okhttp` を足す。
+1. 依存の `okhttp`・`kotlinx-serialization-json`・`coil-network-okhttp` と、テストの `okhttp-mockwebserver` を足す。
    `AndroidManifest.xml` に `INTERNET` 権限。`app/build.gradle.kts` に API キーの読み込みと `buildConfigField`（`docs/setup.md` のコード）。
 2. `lookup/` に `NdlSearchClient`、`GoogleBooksClient`、`BibliographicLookup`、`BookRegistration`。
    `AppContainer` に `OkHttpClient` とこれらを持たせる（本番のベース URL と API キーはここで渡す）。
