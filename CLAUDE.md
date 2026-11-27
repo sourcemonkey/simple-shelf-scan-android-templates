@@ -34,4 +34,4 @@ Android アプリ（Kotlin + Jetpack Compose・端末内で完結）を Claude C
 ## バージョンを上げるとき
 
 `my-app/gradle/libs.versions.toml`・`my-app/gradle/wrapper/gradle-wrapper.properties`・`my-app/.tool-versions`・
-`my-app/bin/setup-sdk.sh` の `PACKAGES`・`my-app/docs/setup.md`「バージョン」の表を揃えて変え、Phase 1〜4 を通して確かめる。
+`my-app/bin/setup-sdk.sh` の `PACKAGES`・`my-app/bin/doctor.sh` の `REQUIRED_PACKAGES`・`my-app/docs/setup.md`「バージョン」の表を揃えて変え、Phase 1〜4 を通して確かめる。

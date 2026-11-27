@@ -46,7 +46,7 @@ DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 
 ## ルール
 
 - **docs が正**: 実装と docs が食い違ったら docs に従う。曖昧なら推測せず質問する。
-- **完了報告の前に `bin/ci` を通す**（終了コード 0。`app/` が無いうちは `./gradlew assembleDebug`）。
+- **完了報告の前に `bin/ci` を通す**（終了コード 0。`app/src/test/` が無いうちは `./gradlew ktlintCheck lintDebug assembleDebug`）。
 - **端末を壊さない**: adb は `bin/emulator.sh` か `adb -e`（エミュレータ）だけに向ける。実機（`-d`）に対して操作しない（`bin/install-device.sh` は利用者が実行する）。
   `adb uninstall`・`pm clear`・`avdmanager delete`・`sdkmanager --uninstall` は使わない（エミュレータ上のデータ消去は `bin/emulator.sh reset-app`）。
 - **秘密情報はコードに書かない**: Google Books の API キーは macOS のキーチェーンにあり、

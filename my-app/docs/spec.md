@@ -53,7 +53,7 @@
 | 書名が空白だけ | 書名を入力してください |
 | ISBN が空でなく `Isbn.normalize` が `null` | ISBNは正しい ISBN ではありません |
 
-前後の空白は除き、空の項目は `null` で保存する。ISBN は正規化した ISBN-13 で保存する。
+`BookInput.toBook(createdAt: Long): Book` で保存用に変換する。前後の空白は除き、空の項目は `null` にする。ISBN は正規化した ISBN-13 にする。
 
 ## 画面と遷移
 
@@ -67,7 +67,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | `BookDetailRoute(id: Long)` | 詳細 | 隠す |
 | `BookNewRoute(isbn: String? = null)` | 手入力で登録 | 隠す |
 
-- 起動直後は本棚。下部タブは `NavigationBar` で、並びは 本棚・スキャン・ISBN で探す（まだ無い画面のタブは出さずに詰める）。アイコンは 本棚=`Icons.AutoMirrored.Filled.LibraryBooks`、
+- 起動直後は本棚。下部タブは `NavigationBar` で、並びは 本棚・スキャン・ISBN で探す。アイコンは 本棚=`Icons.AutoMirrored.Filled.LibraryBooks`、
   スキャン=`Icons.Filled.QrCodeScanner`、ISBN で探す=`Icons.Filled.Search`。タブの切り替えは各タブの状態を保つ
   （`popUpTo(startDestination) { saveState = true }`・`launchSingleTop`・`restoreState`）。
 - 各画面の上部は `TopAppBar`（見出しは下表）。下部タブを隠す画面は左に戻るボタン（`contentDescription`「戻る」）。
@@ -121,7 +121,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 対象 | 値 |
 |---|---|
 | 画面の左右の余白 | 16dp（`ListItem` は自前で 16dp を持つので、一覧には付けない） |
-| 見出し（`TopAppBar`）の直下・画面の下端 | 16dp |
+| 見出し（`TopAppBar`）の直下・画面の下端 | 16dp（一覧（`LazyColumn`）を除く） |
 | 要素の縦の間隔 | 同じまとまりの中は 8dp、まとまりの間は 16dp |
 | フォームの入力欄 | 幅いっぱい、欄の間は 8dp |
 | ボタンの並び | 横に並べ、間は 8dp。フォームと結果カードのボタンは右寄せ |
@@ -135,5 +135,5 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 
 - `Isbn`: ISBN-13（978 / 979）/ チェックディジット誤り / ISBN-10 → 13（末尾 `X` を含む。例: `080442957X` → `9780804429573`）/
   ハイフン・空白 / 桁数違い / 空・`null`。
-- `BookValidator`: 上表の各文言 / 正常な入力でエラーなし / 空の項目が `null` になる。
+- `BookValidator`: 上表の各条件 / 正常な入力でエラーなし。`BookInput.toBook`: 前後の空白が除かれ、空の項目が `null`、ISBN が ISBN-13 になる。
 - DB・画面・遷移は自動テストしない（エミュレータで確かめる）。

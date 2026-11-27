@@ -38,7 +38,6 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 ## `app/build.gradle.kts`
 
 プラグイン: `android.application`、`kotlin.compose`、`kotlin.serialization`、`ksp`、`room`、`ktlint`（すべて `alias(libs.plugins.…)`）。
-プラグインと下表の設定は Phase 1 ですべて入れる。依存は使うフェーズで足し、API キーの読み込みは Phase 3 で足す。
 AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は**適用しない**。
 
 | 項目 | 値 |
