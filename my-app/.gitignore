@@ -1,0 +1,23 @@
+.DS_Store
+/.gradle/
+/.kotlin/
+/build/
+/app/build/
+/local.properties
+/captures/
+/tmp/*
+!/tmp/.keep
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# 署名鍵・秘密情報（鍵はリポジトリの外に置く。誤って置いたときの保険）
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Claude Code の個人ローカル設定
+/.claude/settings.local.json
+/CLAUDE.local.md

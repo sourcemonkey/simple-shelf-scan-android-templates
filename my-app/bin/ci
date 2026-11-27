@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#
+# 一括検査（整形・Android Lint・JVM 上のテスト・debug ビルド）。エミュレータは使わない。
+# 完了報告の前に終了コード 0 にする。
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# テストとビルドは API キー無しで行う（キーチェーンを読みに行かない）
+export GOOGLE_BOOKS_API_KEY=""
+
+./gradlew --console=plain ktlintCheck lintDebug testDebugUnitTest assembleDebug
+echo "✅ bin/ci: すべて通りました"

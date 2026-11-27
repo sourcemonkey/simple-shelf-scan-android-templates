@@ -1,0 +1,68 @@
+{
+  "env": {
+    "LANG": "ja_JP.UTF-8"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git check-ignore *)",
+      "Bash(bin/doctor.sh*)",
+      "Bash(bin/ci*)",
+      "Bash(bin/emulator.sh *)",
+      "Bash(./gradlew *)",
+      "Bash(SHELF_SCAN_KEYSTORE=*)",
+      "Bash(java -version)",
+      "Bash(keytool *)",
+      "Bash(adb devices*)",
+      "Bash(adb -e install *)",
+      "Bash(adb -e shell am start *)",
+      "Bash(adb -e shell uiautomator dump*)",
+      "Bash(adb -e exec-out *)",
+      "Bash(adb -e logcat *)",
+      "Bash(curl *)",
+      "Bash(unzip -l *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(ls*)",
+      "Bash(wc *)",
+      "Bash(pwd)",
+      "Bash(mkdir *)",
+      "Bash(touch *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Edit",
+      "Write"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(adb uninstall *)",
+      "Bash(adb -e uninstall *)",
+      "Bash(adb -d *)",
+      "Bash(adb -s *)",
+      "Bash(adb shell *)",
+      "Bash(adb -e shell pm clear *)",
+      "Bash(adb -e shell rm *)",
+      "Bash(avdmanager delete *)",
+      "Bash(sdkmanager --uninstall *)",
+      "Bash(security *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v mise >/dev/null 2>&1 && [ -n \"$CLAUDE_ENV_FILE\" ] && p=\"$(mise bin-paths -C \"$CLAUDE_PROJECT_DIR\" 2>/dev/null | paste -sd: -)\" && [ -n \"$p\" ] && printf 'export PATH=\"%s:$PATH\"\\n' \"$p\" >> \"$CLAUDE_ENV_FILE\"; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
