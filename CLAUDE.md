@@ -1,6 +1,6 @@
 # simple-shelf-scan-android-templates
 
-Android アプリ（Kotlin + Jetpack Compose・端末内で完結）を Claude Code に 5 フェーズで生成させるテンプレートキット。
+Android アプリ（Kotlin + Jetpack Compose・端末内で完結）を Claude Code に 4 フェーズで生成させるテンプレートキット。
 `my-app/` は検証用のサンプル（題材: 蔵書管理アプリ ShelfScan）で、生成 → 検証 → `bin/reset-phase.sh` で破棄、を繰り返す。
 
 - **成果物**: `my-app/CLAUDE.md`・`my-app/docs/`・`my-app/phases/`・`my-app/.claude/`・`my-app/bin/`・
@@ -34,4 +34,4 @@ Android アプリ（Kotlin + Jetpack Compose・端末内で完結）を Claude C
 ## バージョンを上げるとき
 
 `my-app/gradle/libs.versions.toml`・`my-app/gradle/wrapper/gradle-wrapper.properties`・`my-app/.tool-versions`・
-`my-app/bin/setup-sdk.sh` の `PACKAGES`・`my-app/docs/setup.md`「バージョン」の表を揃えて変え、Phase 1〜5 を通して確かめる。
+`my-app/bin/setup-sdk.sh` の `PACKAGES`・`my-app/docs/setup.md`「バージョン」の表を揃えて変え、Phase 1〜4 を通して確かめる。

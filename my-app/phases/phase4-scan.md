@@ -1,4 +1,4 @@
-# Phase 5: バーコードスキャン・エミュレータでの確認・README
+# Phase 4: バーコードスキャン・エミュレータでの確認・README
 
 > **実行場所**: プロジェクトルート。
 
@@ -9,7 +9,7 @@
 ## 実行手順
 
 1. 依存の「カメラ・バーコード」を足す。`AndroidManifest.xml` に `CAMERA`・`VIBRATE` と `uses-feature`。
-2. スキャンの画面と `ScanViewModel`（Phase 2 の仮の画面を置き換える）。結果カードの「キャンセルする」は Phase 4 で作ってある。
+2. スキャンの画面と `ScanViewModel`（Phase 2 の仮の画面を置き換える）。結果カードの「キャンセルする」は Phase 3 で作ってある。
 3. テスト（`docs/features.md` のスキャンの「テスト」）。`./gradlew ktlintFormat` → `bin/ci` が終了コード 0。
 4. エミュレータで確かめる（`bin/emulator.sh start` → `install` → `launch`）。各手順の後に `dump` で期待の文字を確かめる:
    - 下部タブ: `tap "スキャン"` → 見出し「スキャン」→ `tap "ISBN で探す"` → 見出し「ISBN で探す」→ `tap "本棚"` →「蔵書がありません。」

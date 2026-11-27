@@ -1,6 +1,6 @@
 # simple-shelf-scan-android-templates
 
-Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android アプリ」を **5 フェーズ**で生成させるテンプレートキット。
+Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android アプリ」を **4 フェーズ**で生成させるテンプレートキット。
 題材は、書籍のバーコードをスキャンして作る蔵書管理アプリ **ShelfScan**（利用者 1 人・自分の端末に入れて使う）。
 
 [simple-shelf-scan-templates](../simple-shelf-scan-templates)（Rails 8 + MySQL・4 フェーズ）の Android 版。
@@ -14,7 +14,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 | 動作確認 | `curl` で実サーバー | 画面なしのエミュレータ（`bin/emulator.sh`） |
 | 配布 | 本番 Docker | debug 版を `adb install`（デモ用途） |
 | 秘密情報 | `.env.local` → キーチェーン | Gradle がビルド時にキーチェーンを読む |
-| フェーズ | 4 | 5 |
+| フェーズ | 4 | 4 |
 
 ## 構成
 
@@ -32,7 +32,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 └── my-app/                    ← 生成するアプリのルート（ここで claude を起動）
     ├── CLAUDE.md              ← プロジェクトのルール（scaffold-only 範囲はコピー時に削除）
     ├── .claude/commands/      ← /phase <N>・/verify
-    ├── phases/                ← フェーズ 1〜5 の手順書（コピーしない）
+    ├── phases/                ← フェーズ 1〜4 の手順書（コピーしない）
     ├── docs/
     │   ├── setup.md           ← 前提ツール・版・ビルド設定・API キー・エミュレータ
     │   ├── spec.md            ← パッケージ構成・データ・画面と遷移・テスト
@@ -67,10 +67,9 @@ claude
 
 ```
 /phase 1  → /verify    雛形・ビルド・エミュレータ
-/phase 2  → /verify    画面遷移・Room・テスト基盤・bin/ci
-/phase 3  → /verify    蔵書の手入力登録・一覧・詳細・削除
-/phase 4  → /verify    書誌情報の取得（国立国会図書館サーチ → Google Books）
-/phase 5  → /verify    バーコードスキャン・エミュレータでの確認・README
+/phase 2  → /verify    Room・画面遷移・蔵書の手入力登録・一覧・詳細・削除・bin/ci
+/phase 3  → /verify    書誌情報の取得（国立国会図書館サーチ → Google Books）
+/phase 4  → /verify    バーコードスキャン・エミュレータでの確認・README
 ```
 
 フェーズの切れ目で `/clear` すると文脈が積み上がりません。
@@ -79,14 +78,14 @@ claude
 
 ```sh
 bin/reset-phase.sh 1     # テンプレート状態へ（エミュレータ上のアプリも消す）
-bin/run-trial.sh 1 5     # フェーズごとに別セッションで実行（既定モデル: sonnet）
+bin/run-trial.sh 1 4     # フェーズごとに別セッションで実行（既定モデル: sonnet）
 ```
 
 成功したフェーズは `~/claude-trial-snapshots/simple-shelf-scan-android/phase<N>/` に保存されます。途中からやり直すときは:
 
 ```sh
 bin/reset-phase.sh 3     # Phase 2 の完了時点へ戻す
-bin/run-trial.sh 3 5
+bin/run-trial.sh 3 4
 ```
 
 `CC_TRIAL_MODEL=opus bin/run-trial.sh 2` のようにモデルを指定できます。判断が要るものは `patches/issue-*.md` に残ります。
@@ -94,7 +93,7 @@ bin/run-trial.sh 3 5
 リポジトリのルートで起動した Claude Code から、実行と結果の洗い出しまでをまとめて行えます（リセットは先にご自身で）:
 
 ```
-/simple-shelf-scan-android-templates-trial 1 5
+/simple-shelf-scan-android-templates-trial 1 4
 ```
 
 ### 完成したアプリを独立させる
@@ -105,5 +104,5 @@ bin/init-project.sh ~/works/PrivateProjects/shelf-scan-android
 
 ## 題材を差し替えるとき
 
-`my-app/docs/spec.md` と `my-app/docs/features.md`、`my-app/CLAUDE.md` の冒頭、Phase 3〜5 の手順書を書き換えます。
-`docs/setup.md` と Phase 1・2 はほぼそのまま使えます（`com.example.shelfscan`・`shelf-scan-*` の名前は置換）。
+`my-app/docs/spec.md` と `my-app/docs/features.md`、`my-app/CLAUDE.md` の冒頭、Phase 2〜4 の手順書を書き換えます。
+`docs/setup.md` と Phase 1 はほぼそのまま使えます（`com.example.shelfscan`・`shelf-scan-*` の名前は置換）。

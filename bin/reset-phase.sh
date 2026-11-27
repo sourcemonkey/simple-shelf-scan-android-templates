@@ -10,7 +10,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="${ROOT}/my-app"
-PHASE_MAX=5
+PHASE_MAX=4
 SNAPSHOT_DIR="${CC_TRIAL_SNAPSHOT_DIR:-${HOME}/claude-trial-snapshots/simple-shelf-scan-android}"
 PACKAGES=(com.example.shelfscan.debug com.example.shelfscan)
 

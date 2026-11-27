@@ -39,4 +39,4 @@
 
 ## やらないこと
 
-下部タブ・遷移・Room・テスト（Phase 2）、蔵書の画面（Phase 3）、外部 API と API キー（Phase 4）、カメラ（Phase 5）。
+下部タブ・遷移・Room・テスト・蔵書の画面（Phase 2）、外部 API と API キー（Phase 3）、カメラ（Phase 4）。

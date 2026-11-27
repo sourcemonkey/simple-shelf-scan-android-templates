@@ -1,6 +1,6 @@
 ---
 description: フェーズの手順書（phases/phase<N>-*.md）を実行する
-argument-hint: <フェーズ番号 1〜5>
+argument-hint: <フェーズ番号 1〜4>
 ---
 
 対象: Phase `$ARGUMENTS`

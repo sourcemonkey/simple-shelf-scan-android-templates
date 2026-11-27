@@ -12,7 +12,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${ROOT}" || exit 1
 
-PHASE_MAX=5
+PHASE_MAX=4
 PROMPT_FILE="${ROOT}/prompts/trial-phase.md"
 MODEL="${CC_TRIAL_MODEL:-sonnet}"
 LOG_DIR="${CC_TRIAL_LOG_DIR:-${HOME}/claude-trial-logs/simple-shelf-scan-android}"
