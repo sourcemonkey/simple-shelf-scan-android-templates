@@ -17,6 +17,9 @@ Phase 2 では依存（DB・テスト・`coil-compose`）だけを足し、`bin/
 あわせて、開始時点の `app/build.gradle.kts` には、API キーの読み込み（`keychain(...)`）と `buildConfigField` も入っていた。
 Phase 1 手順 2 の「API キー以外」と、`phases/phase3-lookup.md` 手順 1 で足すという記述に反する。
 
+Phase 3 の開始時点でも `kotlin.serialization`・API キーの読み込み・`buildConfigField` は入っていた。
+手順 1 で足したのは依存 3 つと `INTERNET` 権限だけで、`bin/ci` は終了コード 0。
+
 ## 選択肢
 1. Phase 1 は使うものだけを入れ、`kotlin.serialization` を足す記述を Phase 3 から Phase 2 手順 1 へ移す。
    Phase 1 手順 2 には入れるプラグインと表の行を列挙する（推奨。依存の「使うフェーズで足す」と揃う）。
