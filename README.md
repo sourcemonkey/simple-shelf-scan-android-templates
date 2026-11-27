@@ -40,6 +40,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
     ├── bin/doctor.sh          ← 環境の検査
     ├── bin/setup-sdk.sh       ← SDK パッケージと AVD の導入（利用者が実行）
     ├── bin/emulator.sh        ← エミュレータの起動・アプリの確認操作（adb は常に -e）
+    ├── bin/install-device.sh  ← USB の実機へ debug 版を入れる（利用者が実行）
     ├── bin/ci                 ← ktlint・Android Lint・JVM テスト・debug ビルド
     └── gradlew, gradle/, *.gradle.kts, gradle.properties, .editorconfig ← ビルド基盤（版を固定）
 ```
