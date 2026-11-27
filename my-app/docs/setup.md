@@ -99,12 +99,13 @@ val googleBooksApiKey: String =
 
 ## 自分の端末へ入れる（利用者自身が行う）
 
-端末で「開発者向けオプション」→「USB デバッグ」（または「ワイヤレス デバッグ」）を有効にして接続し:
+端末で「開発者向けオプション」→「USB デバッグ」を有効にして USB で接続し:
 
 ```sh
-./gradlew assembleDebug
-adb -d install -r app/build/outputs/apk/debug/app-debug.apk
+bin/install-device.sh
 ```
+
+USB の実機がちょうど 1 台つながっているかを先に確かめ（違えば `[NG]` で終了）、`assembleDebug` → `adb install -r` → 起動まで行う。
 
 debug 鍵（`~/.android/debug.keystore`）は別の Mac では異なるので、別の Mac でビルドした版は上書きできない（入れ直し＝データ消失）。
 
