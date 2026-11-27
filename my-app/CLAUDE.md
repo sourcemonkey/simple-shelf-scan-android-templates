@@ -8,7 +8,7 @@ applicationId / パッケージ: `com.example.shelfscan`（debug 版は `com.exa
 ## 構成
 
 Kotlin + Jetpack Compose（Material 3）の単一モジュール（`app/`）。ViewModel + StateFlow、DI は手書きの `AppContainer`。
-DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 / compileSdk・targetSdk 37。
+DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 / compileSdk 37.1・targetSdk 37。
 テストは JVM のテストだけ。画面は画面なしのエミュレータ（`bin/emulator.sh`）で、カメラは実機で利用者が確かめる。
 
 ## docs（下表の場面に当たったら、その時点で Read する）

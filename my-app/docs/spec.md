@@ -8,7 +8,7 @@
 | `data/` | `AppDatabase`、`Book`（Room の `@Entity`）、`BookDao`、`BookRepository` |
 | `domain/` | `Isbn`、`BookInput` と `BookValidator`、`MetadataSource` |
 | `lookup/` | 書誌情報の取得と登録（`docs/features.md`） |
-| `ui/` | `ShelfScanApp`（`Scaffold`・下部タブ・`NavHost`・`SnackbarHost`）、`Routes`、`theme/` |
+| `ui/` | `ShelfScanApp`（`Scaffold`・下部タブ・`NavHost`・`SnackbarHost`・本棚の FAB）、`Routes`、`theme/` |
 | `ui/books/` | 本棚・詳細・登録の画面と ViewModel |
 | `ui/lookup/` | 「ISBN で探す」の画面と ViewModel、結果カード `LookupResultCard` |
 | `ui/scan/` | スキャンの画面と ViewModel |
@@ -45,7 +45,8 @@
 
 ### 入力の検査（`BookValidator`）
 
-`BookInput`（フォームの値。すべて文字列）を検査し、エラーの文言のリストを返す。
+`BookInput`（フォームの値。すべて文字列）を検査し、`List<BookError>` を返す。`BookError` は `enum class BookError(@StringRes val messageRes: Int)` で、
+文言は `strings.xml` に置き、画面で `stringResource` に変える（テストは `BookError` の値を比べる）。
 
 | 条件 | 文言 |
 |---|---|
@@ -70,6 +71,9 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
   スキャン=`Icons.Filled.QrCodeScanner`、ISBN で探す=`Icons.Filled.Search`。タブの切り替えは各タブの状態を保つ
   （`popUpTo(startDestination) { saveState = true }`・`launchSingleTop`・`restoreState`）。
 - 各画面の上部は `TopAppBar`（見出しは下表）。下部タブを隠す画面は左に戻るボタン（`contentDescription`「戻る」）。
+- `Scaffold` の分担: `ShelfScanApp` の `Scaffold` は下部タブ・`SnackbarHost`・本棚の FAB を持ち、`contentWindowInsets` は 0、
+  `NavHost` に `padding(innerPadding).consumeWindowInsets(innerPadding)` を付ける。下部タブを隠す画面では `SnackbarHost` に
+  `navigationBarsPadding()` を付ける。各画面は自分の `Scaffold` で `TopAppBar` を出す。
 - スナックバーは `ShelfScanApp` の `SnackbarHostState` 1 つで出し、画面を移った後も表示が続くようにする。
 
 ### 本棚（`BooksRoute`）
@@ -79,7 +83,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 見出し | 本棚 |
 | 一覧 | `LazyColumn` に 1 冊 1 行の `ListItem`: 先頭に表紙（48×68dp、`ContentScale.Crop`。無ければ同じ大きさの `surfaceVariant` の箱）、見出しに書名、補足に著者。行のタップで詳細へ |
 | 0 件 | 「蔵書がありません。」 |
-| FAB | `ExtendedFloatingActionButton`（追加アイコン +「手入力で登録」）→ `BookNewRoute()` |
+| FAB | `ShelfScanApp` の `Scaffold` の `floatingActionButton` に置き、本棚のときだけ出す（スナックバーが FAB を避ける）。`ExtendedFloatingActionButton`（追加アイコン +「手入力で登録」）→ `BookNewRoute()`。アイコンの `contentDescription` は「手入力で登録」（`text` は読み上げ情報に出ない） |
 
 ### 詳細（`BookDetailRoute`）
 

@@ -27,8 +27,10 @@
 - 各クライアントは `OkHttpClient` と接続先のベース URL（`HttpUrl`）をコンストラクタで受け取る（テストで MockWebServer に向けるため）。
   `GoogleBooksClient` は API キー（`String`。空なら付けない）もコンストラクタで受け取る（本番は `BuildConfig.GOOGLE_BOOKS_API_KEY`）。
   戻り値は「見つかった値 / 該当なし / 失敗」を区別できる形にする。
-- HTTP は OkHttp（`AppContainer` の 1 つを共有。Coil もこれを使う）。接続・読み取りのタイムアウトは各 3 秒。ヘッダーに `User-Agent: ShelfScan` を付ける。
+- HTTP は OkHttp（`AppContainer` の 1 つを共有。Coil もこれを使う）。接続・読み取りのタイムアウトは各 3 秒。
+  書誌情報のリクエストには `User-Agent: ShelfScan` を付ける（表紙の取得には付けない）。
   通信は `Dispatchers.IO` で行う。失敗は `Log.w`（タグ `ShelfScan`）を出して「その取得元では失敗」として次へ進む（再試行しない）。
+  ログに出すのは取得元の名前と、HTTP ステータスか例外のクラス名だけ（URL には API キーが入るので、URL・例外のメッセージ・`Throwable` は渡さない）。
 - JSON は kotlinx.serialization（`ignoreUnknownKeys = true`）。XML は `DocumentBuilderFactory`（`isNamespaceAware = true`。
   要素は `getElementsByTagNameNS(名前空間 URI, ローカル名)` で引く。JVM のテストでもそのまま動く）。
 - 出版日は `YYYY` / `YYYY-MM` / `YYYY-MM-DD` に正規化できたものだけ入れる（できなければ `null`）。
@@ -61,7 +63,7 @@
 | 書誌なし（`NotFound`） | `tertiaryContainer` 色の `Card` に「見つかりませんでした」+「手入力で登録」（`TextButton` → `BookNewRoute(isbn)`） |
 | 取得できない（`Unavailable`） | 同じ色の `Card` に「書誌情報を取得できませんでした。通信状態を確かめてください。」+「手入力で登録」 |
 | ISBN として不正 | 同じ色の `Card` に「ISBN として正しくありません」 |
-| 登録中 | 「登録」を押せなくする |
+| 登録中 | 「登録」と「キャンセルする」を押せなくする |
 | 登録後 | `primaryContainer` 色の `Card` に「登録しました: <書名>」+「詳細を見る」（`TextButton` → `BookDetailRoute`） |
 
 `cancelable` のときは「登録」の右に「キャンセルする」（`OutlinedButton`）を横に並べ、
@@ -114,6 +116,11 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 - 背面カメラ（`CameraSelector.DEFAULT_BACK_CAMERA`）を使う。起動したら、対応していればズーム倍率を 2（`zoomState` の min〜max に収める）にする。
   フォーカスは CameraX の既定（連続 AF）に任せる。
 - 「停止」・タブの切り替え・画面を離れたとき（`DisposableEffect` / ライフサイクル）にカメラを止める（`unbind()`）。
+  タブの切り替え・画面を離れた・アプリが背面に回った（`ON_STOP`）ときは、起動中か起動後なら状態表示を「停止しました」にし、
+  それ以外は変えない。戻っても自動では起動しない。
+- カメラが止まっているときの「キャンセルする」は結果カードだけを消し、状態表示は変えない。
+- 「カメラを使えません（<例外のクラス名>）」は、起動の失敗が `ExecutionException` に包まれていれば原因の例外の単純名を出す。
+- 「カメラを起動しています…」の間は「停止」も押せない。起動中・起動後の「カメラを起動」は何もしない。
 - 登録してもカメラは止めず、続けて次の本を読める。
 
 ### 読み取った値の扱い（`ScanViewModel`）

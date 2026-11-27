@@ -28,8 +28,8 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 | Android Gradle Plugin | 9.5.3 | `gradle/libs.versions.toml` |
 | Kotlin（Compose・serialization のコンパイラプラグイン） | 2.4.21 | 同上 |
 | KSP | 2.3.14 | 同上 |
-| compileSdk / targetSdk / minSdk | 37 / 37 / 26 | `app/build.gradle.kts` |
-| build-tools / エミュレータのイメージ | 37.0.0 / `android-37.0;google_apis;arm64-v8a` | `bin/setup-sdk.sh` |
+| compileSdk / targetSdk / minSdk | 37.1 / 37 / 26 | `app/build.gradle.kts` |
+| platforms / build-tools / エミュレータのイメージ | `android-37.1` / 37.0.0 / `android-37.0;google_apis;arm64-v8a` | `bin/setup-sdk.sh` |
 | ライブラリ（Compose BOM・Room・OkHttp・Coil・CameraX・ML Kit など） | — | `gradle/libs.versions.toml` |
 
 テンプレート同梱のビルド基盤（`gradlew`・`gradle/wrapper/`・`gradle/libs.versions.toml`・`settings.gradle.kts`・
@@ -38,12 +38,13 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 ## `app/build.gradle.kts`
 
 プラグイン: `android.application`、`kotlin.compose`、`kotlin.serialization`、`ksp`、`room`、`ktlint`（すべて `alias(libs.plugins.…)`）。
+プラグインと下表の設定は Phase 1 ですべて入れる。依存は使うフェーズで足し、API キーの読み込みは Phase 3 で足す。
 AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は**適用しない**。
 
 | 項目 | 値 |
 |---|---|
 | `namespace` / `applicationId` | `com.example.shelfscan` |
-| `compileSdk` / `minSdk` / `targetSdk` | 37 / 26 / 37 |
+| `compileSdk` / `minSdk` / `targetSdk` | 37.1（`compileSdk { version = release(37) { minorApiLevel = 1 } }`。Compose BOM が 37.1 を要求する）/ 26 / 37 |
 | `versionCode` / `versionName` | 1 / `"1.0.0"` |
 | `buildTypes.debug` | `applicationIdSuffix = ".debug"`（`release` は設定しない。使うのは debug 版だけ） |
 | `buildFeatures` | `compose = true`、`buildConfig = true` |

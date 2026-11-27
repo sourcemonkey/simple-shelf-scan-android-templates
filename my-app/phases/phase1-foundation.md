@@ -17,8 +17,8 @@
 
 1. `bin/doctor.sh` を実行する。終了コードが 0 でなければ先へ進まず、`[NG]` と対処をユーザーに示す
    （SDK・AVD・キーチェーンの準備は利用者が行う）。
-2. `app/build.gradle.kts` を書く（`docs/setup.md`「`app/build.gradle.kts`」の表のうち、API キー以外すべて）。
-   依存は表の「基本」「Compose」「状態・遷移」だけを足す（残りは使うフェーズで足す）。`ktlint` プラグインも適用する。
+2. `app/build.gradle.kts` を書く（`docs/setup.md`「`app/build.gradle.kts`」のプラグインすべてと、表の項目すべて）。
+   依存は「基本」「Compose」「状態・遷移」だけを足す（残りは使うフェーズで足す）。API キーの読み込みと `buildConfigField` は Phase 3 で足す。
 3. `AndroidManifest.xml`（`ShelfScanApplication`・`MainActivity`、テーマ、`INTERNET` 権限はまだ足さない）、
    `res/values/strings.xml`（`app_name`）・`src/debug/res/values/strings.xml`、テーマ（`ui/theme/`）、ランチャーアイコン。
 4. `ShelfScanApplication`（空の `AppContainer` を持つ）、`MainActivity`、`ui/ShelfScanApp`。

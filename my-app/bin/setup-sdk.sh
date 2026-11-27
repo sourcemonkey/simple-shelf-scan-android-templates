@@ -10,7 +10,7 @@ set -euo pipefail
 PACKAGES=(
   "platform-tools"
   "emulator"
-  "platforms;android-37.0"
+  "platforms;android-37.1"
   "build-tools;37.0.0"
   "system-images;android-37.0;google_apis;arm64-v8a"
 )

@@ -12,7 +12,7 @@ warn() { echo "[WARN] $*"; }
 fail() { echo "[NG]   $*"; ng=1; }
 
 # bin/setup-sdk.sh の PACKAGES と揃える
-REQUIRED_PACKAGES=("platform-tools" "emulator" "platforms/android-37.0" "build-tools/37.0.0" "system-images/android-37.0/google_apis/arm64-v8a")
+REQUIRED_PACKAGES=("platform-tools" "emulator" "platforms/android-37.1" "build-tools/37.0.0" "system-images/android-37.0/google_apis/arm64-v8a")
 AVD_NAME="shelf-scan-api37"
 
 want_java="$(awk '$1 == "java" { print $2 }' .tool-versions 2>/dev/null || true)"
