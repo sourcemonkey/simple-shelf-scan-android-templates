@@ -9,13 +9,13 @@ applicationId / パッケージ: `com.example.shelfscan`（debug 版は `com.exa
 
 Kotlin + Jetpack Compose（Material 3）の単一モジュール（`app/`）。ViewModel + StateFlow、DI は手書きの `AppContainer`。
 DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 / compileSdk・targetSdk 37。
-確認は画面なしのエミュレータ（`bin/emulator.sh`）で行い、カメラは実機で利用者が確かめる。
+テストは JVM のテストだけ。画面は画面なしのエミュレータ（`bin/emulator.sh`）で、カメラは実機で利用者が確かめる。
 
 ## docs（下表の場面に当たったら、その時点で Read する）
 
 | ファイル | 読む場面 |
 |---|---|
-| `docs/setup.md` | 依存・版・ビルド設定・SDK・エミュレータ・API キー・署名を扱うとき |
+| `docs/setup.md` | 依存・版・ビルド設定・SDK・エミュレータ・API キーを扱うとき |
 | `docs/spec.md` | パッケージ構成・データ・画面・画面遷移・文言を扱うとき |
 | `docs/features.md` | 書誌情報の取得・登録・バーコードスキャンを扱うとき |
 
@@ -26,9 +26,9 @@ DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 
 
 1. 雛形・ビルド・エミュレータ
 2. 画面遷移・Room・テスト基盤・`bin/ci`
-3. 蔵書の手入力 CRUD・表紙
+3. 蔵書の手入力登録・一覧・詳細・削除
 4. 書誌情報の取得
-5. バーコードスキャン・リリースビルド・README
+5. バーコードスキャン・エミュレータでの確認・README
 
 - 先回りで他フェーズの作業をしない。
 - フェーズ実行中はコミットの提案・実行をしない。
@@ -50,9 +50,8 @@ DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 
 - **完了報告の前に `bin/ci` を通す**（終了コード 0。`app/` が無いうちは `./gradlew assembleDebug`）。
 - **端末を壊さない**: adb は `bin/emulator.sh` か `adb -e`（エミュレータ）だけに向ける。実機（`-d`）に対して操作しない。
   `adb uninstall`・`pm clear`・`avdmanager delete`・`sdkmanager --uninstall` は使わない（エミュレータ上のデータ消去は `bin/emulator.sh reset-app`）。
-- **秘密情報はコードに書かない**: Google Books の API キーと署名鍵のパスワードは macOS のキーチェーンにあり、
+- **秘密情報はコードに書かない**: Google Books の API キーは macOS のキーチェーンにあり、
   ビルド時に Gradle が読む（`docs/setup.md`）。Claude は `security` コマンドでキーチェーンを読まない・書かない。
-  署名鍵（`*.jks`）をリポジトリ内に置かない（フェーズの検証用の使い捨ての鍵は `tmp/` にだけ作る）。
 - **依存の追加は理由を 1 行添える**。`gradle/libs.versions.toml` に無い依存を勝手に足さない。版は toml だけで管理する。
 - **Kotlin**: ktlint（`.editorconfig` の設定。`android_studio` スタイル）に従う。ルールを無効にして通さない。ロジックは `domain/`・`data/` に置き、
   Composable と ViewModel を太らせない。外部 HTTP はクライアントクラスに閉じ込め、テストでは MockWebServer に向ける（実際に接続しない）。

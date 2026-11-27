@@ -5,13 +5,13 @@
 #   bin/emulator.sh start                  AVD を画面なしで起動し、起動完了まで待つ（アニメーションを切る）
 #   bin/emulator.sh stop                   エミュレータを止める
 #   bin/emulator.sh install [<apk>]        APK を入れる（既定: debug の APK）
-#   bin/emulator.sh launch [--release]     アプリを起動する（既定: debug 版）
+#   bin/emulator.sh launch                 アプリ（debug 版）を起動する
 #   bin/emulator.sh dump                   今の画面の要素を 1 行ずつ出す（text / desc / clickable / bounds）
 #   bin/emulator.sh tap <文字列>            text か content-desc が一致する要素の中心をタップする
 #   bin/emulator.sh type <ASCII 文字列>     フォーカス中の入力欄に打つ（日本語は打てない）
 #   bin/emulator.sh key <KEYCODE>          キーを送る（例: KEYCODE_BACK、KEYCODE_ENTER）
 #   bin/emulator.sh grant <権限>            debug 版に実行時の権限を与える（例: android.permission.CAMERA）
-#   bin/emulator.sh reset-app [--release]  アプリのデータを消す（エミュレータ上のみ）
+#   bin/emulator.sh reset-app              アプリのデータを消す（エミュレータ上のみ）
 #   bin/emulator.sh screenshot <png>       スクリーンショットを保存する（tmp/ の下を使う）
 #   bin/emulator.sh logcat                 クラッシュと AndroidRuntime のログを出す
 set -uo pipefail
@@ -21,7 +21,6 @@ cd "${APP_DIR}" || exit 1
 
 AVD_NAME="shelf-scan-api37"
 DEBUG_PKG="com.example.shelfscan.debug"
-RELEASE_PKG="com.example.shelfscan"
 ACTIVITY="com.example.shelfscan.MainActivity"
 DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
 BOOT_TIMEOUT=240
@@ -33,8 +32,6 @@ die() { echo "$*" >&2; exit 1; }
 running() { [ "$("${ADB[@]}" get-state 2>/dev/null)" = "device" ]; }
 
 require_running() { running || die "エミュレータが動いていません。bin/emulator.sh start を先に実行してください。"; }
-
-pkg_for() { if [ "${1:-}" = "--release" ]; then echo "${RELEASE_PKG}"; else echo "${DEBUG_PKG}"; fi; }
 
 # uiautomator の XML を 1 要素 1 行に直す
 dump_nodes() {
@@ -82,7 +79,7 @@ case "${cmd}" in
     ;;
   launch)
     require_running
-    pkg="$(pkg_for "${1:-}")"
+    pkg="${DEBUG_PKG}"
     "${ADB[@]}" shell am start -W -n "${pkg}/${ACTIVITY}"
     ;;
   dump)
@@ -114,7 +111,7 @@ case "${cmd}" in
     ;;
   reset-app)
     require_running
-    "${ADB[@]}" shell pm clear "$(pkg_for "${1:-}")"
+    "${ADB[@]}" shell pm clear "${DEBUG_PKG}"
     ;;
   screenshot)
     require_running

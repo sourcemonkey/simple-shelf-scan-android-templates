@@ -1,4 +1,4 @@
-# セットアップ（依存・ビルド設定・SDK・エミュレータ・秘密情報）
+# セットアップ（依存・ビルド設定・SDK・エミュレータ・API キー）
 
 カレントはプロジェクトルート（`settings.gradle.kts` のあるディレクトリ）。
 
@@ -45,12 +45,10 @@ AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は*
 | `namespace` / `applicationId` | `com.example.shelfscan` |
 | `compileSdk` / `minSdk` / `targetSdk` | 37 / 26 / 37 |
 | `versionCode` / `versionName` | 1 / `"1.0.0"` |
-| `buildTypes.debug` | `applicationIdSuffix = ".debug"` |
-| `buildTypes.release` | `isMinifyEnabled = true`、`isShrinkResources = true`、`proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")`、署名は「リリース署名鍵」 |
+| `buildTypes.debug` | `applicationIdSuffix = ".debug"`（`release` は設定しない。使うのは debug 版だけ） |
 | `buildFeatures` | `compose = true`、`buildConfig = true` |
 | Java / Kotlin のターゲット | 17（`compileOptions` の `sourceCompatibility` / `targetCompatibility` と `kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }`） |
-| `testOptions` | `unitTests.isIncludeAndroidResources = true`（Robolectric 用） |
-| `lint` | `warningsAsErrors = true`、`abortOnError = true`、`disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")`（版はキットで固定しているため） |
+| `testOptions` | `unitTests.isReturnDefaultValues = true`（JVM のテストで `android.util.Log` などを呼んでも落ちないように） |
 | `room` | `schemaDirectory("$projectDir/schemas")`（`app/schemas/` を追跡する） |
 
 アプリ名は `res/values/strings.xml` の `app_name` が「ShelfScan」、`src/debug/res/values/strings.xml` で「ShelfScan (debug)」に上書きする。
@@ -61,32 +59,23 @@ AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は*
 | 用途 | ライブラリ（toml の名前） |
 |---|---|
 | 基本 | `androidx-core-ktx`、`androidx-activity-compose`、`kotlinx-coroutines-android` |
-| Compose | `platform(androidx-compose-bom)`、`androidx-compose-ui`、`androidx-compose-material3`、`androidx-compose-material-icons-extended`、`androidx-compose-ui-tooling-preview`（debug に `androidx-compose-ui-tooling`・`androidx-compose-ui-test-manifest`） |
+| Compose | `platform(androidx-compose-bom)`、`androidx-compose-ui`、`androidx-compose-material3`、`androidx-compose-material-icons-extended`、`androidx-compose-ui-tooling-preview`（debug に `androidx-compose-ui-tooling`） |
 | 状態・遷移 | `androidx-lifecycle-viewmodel-compose`、`androidx-lifecycle-runtime-compose`、`androidx-navigation-compose` |
 | DB | `androidx-room-runtime`、`androidx-room-ktx`、`ksp(androidx-room-compiler)` |
-| HTTP・JSON | `okhttp`、`kotlinx-serialization-json`（XML は Android 標準の `XmlPullParser`） |
+| HTTP・JSON | `okhttp`、`kotlinx-serialization-json`（XML は Android 標準の `javax.xml.parsers.DocumentBuilderFactory`） |
 | 画像 | `coil-compose`、`coil-network-okhttp` |
 | カメラ・バーコード | `androidx-camera-camera2`、`androidx-camera-lifecycle`、`androidx-camera-view`、`androidx-camera-mlkit-vision`、`mlkit-barcode-scanning` |
-| テスト（`testImplementation`） | `junit`、`androidx-test-ext-junit`、`robolectric`、`kotlinx-coroutines-test`、`okhttp-mockwebserver`、`androidx-room-testing`、`platform(androidx-compose-bom)`、`androidx-compose-ui-test-junit4` |
+| テスト（`testImplementation`） | `junit`、`kotlinx-coroutines-test`、`okhttp-mockwebserver` |
 
-`androidTest`（エミュレータ上の計測テスト）は作らない。テストはすべて `app/src/test/`（JVM・Robolectric）に置く。
+テストは `app/src/test/` の JVM のテストだけ（Robolectric・`androidTest`・画面のテストは作らない）。
 
 ## Google Books API キー（任意・推奨）
 
-キー無しの Google Books はほぼ 429 を返し、NDL で見つからない本の書誌と表紙が取れない。キーは APK に入るので、
-Google Cloud 側で使い道を絞る。**以下はすべて利用者自身が行う。**
+キー無しの Google Books はほぼ 429 を返し、NDL で見つからない本の書誌と表紙が取れない。キーは APK に入る。**以下はすべて利用者自身が行う。**
 
 1. Google Cloud コンソールでプロジェクトを作り、「Books API」を有効にする
-2. 「認証情報」→「API キーを作成」。キーの制限:
-   - アプリケーションの制限:「Android アプリ」。パッケージ名と SHA-1 の組を 2 つ登録する
-     （`com.example.shelfscan.debug` + debug 鍵の SHA-1、`com.example.shelfscan` + リリース署名鍵の SHA-1）
-   - API の制限: Books API のみ
-3. SHA-1 の調べ方:
-   ```sh
-   keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1
-   keytool -list -v -keystore ~/.android-keys/shelf-scan-release.jks | grep SHA1
-   ```
-4. キーを macOS のログインキーチェーンに登録する（`-w` を最後に置くと入力を求められ、シェル履歴に残らない）:
+2. 「認証情報」→「API キーを作成」。キーの制限は「API の制限: Books API のみ」（アプリケーションの制限は付けない）
+3. キーを macOS のログインキーチェーンに登録する（`-w` を最後に置くと入力を求められ、シェル履歴に残らない）:
    ```sh
    security add-generic-password -a "$USER" -s shelf-scan-google-books -w
    ```
@@ -108,46 +97,16 @@ val googleBooksApiKey: String =
 // defaultConfig { buildConfigField("String", "GOOGLE_BOOKS_API_KEY", "\"$googleBooksApiKey\"") }
 ```
 
-Android アプリ制限のキーは、リクエストに `X-Android-Package`（実行中のパッケージ名）と `X-Android-Cert`（署名証明書の
-SHA-1。大文字の 16 進・区切りなし）のヘッダーが無いと拒否される。値は実行時に `PackageManager` の署名情報から求める
-（`docs/features.md`「書誌情報の取得」）。
+## 自分の端末へ入れる（利用者自身が行う）
 
-## リリース署名鍵
-
-常用のリリース版はこの鍵で署名する。鍵を失くすと上書き更新できず、入れ直し（＝データ消失）になる。
-**鍵の作成とパスワードの登録は利用者自身が行い**、鍵ファイルは別の媒体にも保管する。
+端末で「開発者向けオプション」→「USB デバッグ」（または「ワイヤレス デバッグ」）を有効にして接続し:
 
 ```sh
-mkdir -p ~/.android-keys
-keytool -genkeypair -v -storetype PKCS12 -keystore ~/.android-keys/shelf-scan-release.jks \
-  -alias shelf-scan -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=ShelfScan"
-security add-generic-password -a "$USER" -s shelf-scan-release-keystore -w   # 上で決めたパスワード
+./gradlew assembleDebug
+adb -d install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`app/build.gradle.kts` の `signingConfigs.release`:
-
-| 項目 | 値（環境変数があれば優先） |
-|---|---|
-| `storeFile` | `SHELF_SCAN_KEYSTORE`、無ければ `~/.android-keys/shelf-scan-release.jks` |
-| `storePassword` / `keyPassword` | `SHELF_SCAN_KEYSTORE_PASSWORD`、無ければキーチェーンの `shelf-scan-release-keystore`（PKCS12 なので同じ値） |
-| `keyAlias` | `SHELF_SCAN_KEY_ALIAS`、無ければ `shelf-scan` |
-
-- パスワードは鍵ファイルがあるときだけ読む（無いときにキーチェーンを読みに行かない）。
-- 鍵ファイルが無いときは `release` に署名設定を付けず、`packageRelease` タスクの `doFirst` で
-  「署名鍵がありません: <パス>（docs/setup.md「リリース署名鍵」）」の `GradleException` を投げる。
-  debug のビルドと `bin/ci` は鍵が無くても通る。
-- `proguard-rules.pro` には kotlinx.serialization の `@Serializable` クラスと、Room・ML Kit が要求するルールだけを書く
-  （ライブラリが consumer rules を同梱しているものは書かない）。
-
-### 自分の端末へ入れる（利用者自身が行う）
-
-```sh
-./gradlew assembleRelease
-adb -d install -r app/build/outputs/apk/release/app-release.apk
-```
-
-端末で「開発者向けオプション」→「USB デバッグ」（または「ワイヤレス デバッグ」）を有効にしておく。
-debug 版（`.debug`）とリリース版は別アプリとして並べて入れられ、データも別になる。
+debug 鍵（`~/.android/debug.keystore`）は別の Mac では異なるので、別の Mac でビルドした版は上書きできない（入れ直し＝データ消失）。
 
 ## エミュレータ
 

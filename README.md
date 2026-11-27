@@ -12,7 +12,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 | 認証 | ログイン（1 人） | 無し（端末の画面ロックに任せる） |
 | スキャン | ブラウザ + ZXing | CameraX + ML Kit（モデル同梱） |
 | 動作確認 | `curl` で実サーバー | 画面なしのエミュレータ（`bin/emulator.sh`） |
-| 配布 | 本番 Docker | 自分の鍵で署名したリリース版を `adb install` |
+| 配布 | 本番 Docker | debug 版を `adb install`（デモ用途） |
 | 秘密情報 | `.env.local` → キーチェーン | Gradle がビルド時にキーチェーンを読む |
 | フェーズ | 4 | 5 |
 
@@ -34,7 +34,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
     ├── .claude/commands/      ← /phase <N>・/verify
     ├── phases/                ← フェーズ 1〜5 の手順書（コピーしない）
     ├── docs/
-    │   ├── setup.md           ← 前提ツール・版・ビルド設定・API キー・署名鍵・エミュレータ
+    │   ├── setup.md           ← 前提ツール・版・ビルド設定・API キー・エミュレータ
     │   ├── spec.md            ← パッケージ構成・データ・画面と遷移・テスト
     │   └── features.md        ← 書誌情報の取得・登録・バーコードスキャン
     ├── bin/doctor.sh          ← 環境の検査
@@ -53,7 +53,6 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 | SDK パッケージ・AVD | **ご自身で** `cd my-app && bin/setup-sdk.sh`（ライセンスへの同意を含む） |
 | Claude Code | |
 | Google Books API キー（任意・推奨） | **ご自身で** キーチェーンに登録する。手順は `my-app/docs/setup.md`「Google Books API キー」 |
-| リリース署名鍵（常用版を作るとき） | **ご自身で** 作成しキーチェーンにパスワードを登録する。`my-app/docs/setup.md`「リリース署名鍵」 |
 
 `cd my-app && bin/doctor.sh` で検査できます。
 
@@ -69,9 +68,9 @@ claude
 ```
 /phase 1  → /verify    雛形・ビルド・エミュレータ
 /phase 2  → /verify    画面遷移・Room・テスト基盤・bin/ci
-/phase 3  → /verify    蔵書の手入力 CRUD・表紙
+/phase 3  → /verify    蔵書の手入力登録・一覧・詳細・削除
 /phase 4  → /verify    書誌情報の取得（国立国会図書館サーチ → Google Books）
-/phase 5  → /verify    バーコードスキャン・リリースビルド・README
+/phase 5  → /verify    バーコードスキャン・エミュレータでの確認・README
 ```
 
 フェーズの切れ目で `/clear` すると文脈が積み上がりません。

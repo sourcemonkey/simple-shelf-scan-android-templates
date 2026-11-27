@@ -76,11 +76,4 @@ else
   warn "キーチェーンに shelf-scan-google-books がありません（任意。無いと Google Books が 429 になりやすい。docs/setup.md「Google Books API キー」）。"
 fi
 
-keystore="${SHELF_SCAN_KEYSTORE:-${HOME}/.android-keys/shelf-scan-release.jks}"
-if [ -f "${keystore}" ]; then
-  ok "リリース署名鍵 ${keystore}"
-else
-  warn "リリース署名鍵がありません（${keystore}。常用のリリース版を作るときに要る。docs/setup.md「リリース署名鍵」）。"
-fi
-
 exit "${ng}"

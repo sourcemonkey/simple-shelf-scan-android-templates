@@ -17,9 +17,8 @@
 
 1. `bin/doctor.sh` を実行する。終了コードが 0 でなければ先へ進まず、`[NG]` と対処をユーザーに示す
    （SDK・AVD・キーチェーンの準備は利用者が行う）。
-2. `app/build.gradle.kts` を書く（`docs/setup.md`「`app/build.gradle.kts`」の表のうち、署名・API キー以外すべて）。
+2. `app/build.gradle.kts` を書く（`docs/setup.md`「`app/build.gradle.kts`」の表のうち、API キー以外すべて）。
    依存は表の「基本」「Compose」「状態・遷移」だけを足す（残りは使うフェーズで足す）。`ktlint` プラグインも適用する。
-   `app/proguard-rules.pro` は空のファイルで置く。
 3. `AndroidManifest.xml`（`ShelfScanApplication`・`MainActivity`、テーマ、`INTERNET` 権限はまだ足さない）、
    `res/values/strings.xml`（`app_name`）・`src/debug/res/values/strings.xml`、テーマ（`ui/theme/`）、ランチャーアイコン。
 4. `ShelfScanApplication`（空の `AppContainer` を持つ）、`MainActivity`、`ui/ShelfScanApp`。
@@ -33,11 +32,11 @@
 
 - [ ] `bin/doctor.sh` が終了コード 0
 - [ ] `./gradlew ktlintCheck lintDebug assembleDebug` が終了コード 0
-- [ ] `app/build.gradle.kts` の `applicationId`・SDK の版・`debug` の `applicationIdSuffix`・`release` の縮小設定が `docs/setup.md` と一致
+- [ ] `app/build.gradle.kts` の `applicationId`・SDK の版・`debug` の `applicationIdSuffix` が `docs/setup.md` と一致
 - [ ] `org.jetbrains.kotlin.android` を適用していない、版を `app/build.gradle.kts` に直書きしていない（すべて `libs.`）
 - [ ] エミュレータで debug 版（`com.example.shelfscan.debug`）が起動し、「本棚」「蔵書がありません。」が出る
-- [ ] `git status --short` に `local.properties`・`*.jks`・`build/` が出ていない
+- [ ] `git status --short` に `local.properties`・`build/` が出ていない
 
 ## やらないこと
 
-下部タブ・遷移・Room・テスト（Phase 2）、蔵書の画面（Phase 3）、外部 API と API キー（Phase 4）、カメラと署名（Phase 5）。
+下部タブ・遷移・Room・テスト（Phase 2）、蔵書の画面（Phase 3）、外部 API と API キー（Phase 4）、カメラ（Phase 5）。
