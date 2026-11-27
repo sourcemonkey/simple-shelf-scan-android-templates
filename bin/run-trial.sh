@@ -41,14 +41,19 @@ done
 
 # 子の Bash ツールはコマンドごとにログインプロファイルを読み直し、他の JDK 等が PATH を上書きする。
 # CLAUDE_ENV_FILE はプロファイルの後に読まれるので、そこで my-app/.tool-versions の版を PATH の先頭に置く。
+# プロファイルで足した Android SDK のパス（docs/setup.md「前提ツール」）も mise の hook が落とすことがあるので、ここで足す。
+EXTRA_PATHS=""
 if command -v mise >/dev/null 2>&1; then
-  MISE_PATHS="$(mise bin-paths -C "${ROOT}/my-app" 2>/dev/null | paste -sd: - || true)"
-  if [ -n "${MISE_PATHS}" ]; then
-    CLAUDE_ENV_FILE="$(mktemp "${TMPDIR:-/tmp}/run-trial-env.XXXXXX")"
-    printf 'export PATH="%s:$PATH"\n' "${MISE_PATHS}" > "${CLAUDE_ENV_FILE}"
-    export CLAUDE_ENV_FILE
-    trap 'rm -f "${CLAUDE_ENV_FILE}"' EXIT
-  fi
+  EXTRA_PATHS="$(mise bin-paths -C "${ROOT}/my-app" 2>/dev/null | paste -sd: - || true)"
+fi
+if [ -n "${ANDROID_HOME:-}" ]; then
+  EXTRA_PATHS="${EXTRA_PATHS:+${EXTRA_PATHS}:}${ANDROID_HOME}/emulator:${ANDROID_HOME}/platform-tools"
+fi
+if [ -n "${EXTRA_PATHS}" ]; then
+  CLAUDE_ENV_FILE="$(mktemp "${TMPDIR:-/tmp}/run-trial-env.XXXXXX")"
+  printf 'export PATH="%s:$PATH"\n' "${EXTRA_PATHS}" > "${CLAUDE_ENV_FILE}"
+  export CLAUDE_ENV_FILE
+  trap 'rm -f "${CLAUDE_ENV_FILE}"' EXIT
 fi
 
 mkdir -p "${LOG_DIR}" "${SNAPSHOT_DIR}"
