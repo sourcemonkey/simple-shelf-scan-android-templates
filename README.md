@@ -16,13 +16,26 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 | 秘密情報 | `.env.local` → キーチェーン | Gradle がビルド時にキーチェーンを読む |
 | フェーズ | 4 | 4 |
 
+## 方針
+
+テンプレートの範囲を変えるときは、次を崩さない。技術の細部は `my-app/docs/` が正。
+
+- 利用者 1 人が自分の端末に入れて使う。ストアには公開しない。
+- 端末内で完結する。自前のサーバーは持たず、外部通信は NDL / Google Books を端末から直接呼ぶだけ
+  （Rails 版の HTTPS・Docker・ログインを持ち込まないため）。
+- 認証は持たない（端末の画面ロックに任せる）。Rails 版からのデータ移行はしない。
+- 配布は debug 版の `adb install`（release のビルド設定は作らない）。
+- 雛形はビルド基盤（wrapper・`*.gradle.kts`・`libs.versions.toml`・`gradle.properties`）だけ同梱し、`app/` は Phase 1 で生成する。版はキットで固定する。
+
 ## 構成
 
 ```
 .
 ├── CLAUDE.md                  ← キット開発のルール
-├── .claude/settings.json      ← ヘッドレストライアル用の許可リスト（ルートで起動したとき）
+├── .claude/settings.json      ← ヘッドレストライアル用の許可リストとフックの登録（ルートで起動したとき）
 ├── .claude/commands/          ← /simple-shelf-scan-android-templates-trial
+├── .claude/hooks/             ← 大きいファイルの全文読みを止める（shunt-lite）・5 時間枠の超過時に待つ（limit-guard）
+├── .claude/agents/            ← bulk-reader（止められたファイルの要点を答える読み取り役）
 ├── bin/
 │   ├── run-trial.sh           ← フェーズごとに別セッションでヘッドレス実行
 │   ├── reset-phase.sh         ← my-app/ を Phase N の直前に戻す
