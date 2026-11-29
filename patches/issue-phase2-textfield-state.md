@@ -13,6 +13,7 @@
 
 - 崩れること自体と、この指定で防げることは、このフェーズでは確かめていない（エミュレータでの確認は Phase 4。`bin/emulator.sh type` は ASCII だけ）。
 - Phase 3 の「ISBN で探す」にも入力欄があり、持ち方が画面ごとに分かれる可能性がある。
+- Phase 3 の「ISBN で探す」は、手入力で登録の画面に合わせて同じ指定にした。崩れないことは、このフェーズでも確かめていない。
 
 ## 選択肢
 1. `docs/spec.md` に「入力欄のある画面は `collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)` で受け取る」と書き、
