@@ -58,6 +58,7 @@ AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は*
 
 `AndroidManifest.xml` の `application` のテーマは `@style/Theme.ShelfScan`（`res/values/themes.xml` の親は `android:Theme.Material.Light.NoActionBar`、
 `res/values-night/themes.xml` は `android:Theme.Material.NoActionBar`）。`MainActivity` は `android:windowSoftInputMode="adjustResize"`。
+`android:allowBackup` は書かない（既定の `true` のまま。OS のバックアップの対象にする）。
 
 ### 依存
 

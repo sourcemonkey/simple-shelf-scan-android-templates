@@ -29,7 +29,7 @@
   戻り値は「見つかった値 / 該当なし / 失敗」を区別できる形にする。
 - HTTP は OkHttp（`AppContainer` の 1 つを共有。Coil もこれを使う）。接続・読み取りのタイムアウトは各 3 秒。
   書誌情報のリクエストには `User-Agent: ShelfScan` を付ける（表紙の取得には付けない）。
-  通信は `Dispatchers.IO` で行う。失敗は `Log.w`（タグ `ShelfScan`）を出して「その取得元では失敗」として次へ進む（再試行しない）。
+  通信は `Dispatchers.IO` で行う。失敗は `Log.w`（タグ `ShelfScan`）を出して「その取得元では失敗」として次へ進む（アプリのコードでは再試行しない。OkHttp の再試行の設定は既定のまま）。
   ログに出すのは取得元の名前と、HTTP ステータスか例外のクラス名だけ（URL には API キーが入るので、URL・例外のメッセージ・`Throwable` は渡さない）。
 - JSON は kotlinx.serialization（`ignoreUnknownKeys = true`）。XML は `DocumentBuilderFactory`（`isNamespaceAware = true`。
   要素は `getElementsByTagNameNS(名前空間 URI, ローカル名)` で引く。JVM のテストでもそのまま動く）。
@@ -52,7 +52,7 @@
 |---|---|
 | 見出し | ISBN で探す |
 | 入力欄 | `OutlinedTextField`、プレースホルダー「ISBN（例: 9784101010014）」、数字キーボード、IME アクションは検索 |
-| ボタン | 「探す」（`Button`）。IME の検索でも同じ。入力を `Isbn.normalize` し、`null` なら取得せず結果カードを「ISBN として不正」にする |
+| ボタン | 「探す」（`Button`）。IME の検索でも同じ。入力を `Isbn.normalize` し、`null` なら取得せず結果カードを「ISBN として不正」にする。取得中に押したら前の取得を取り消して探し直し、登録中は何もしない（ボタンは常に押せる表示） |
 | 結果 | 入力欄の下に結果カード。何も探していないときは出さない |
 
 ### 結果カード（`ui/lookup/LookupResultCard.kt`。「ISBN で探す」と「スキャン」で共用）

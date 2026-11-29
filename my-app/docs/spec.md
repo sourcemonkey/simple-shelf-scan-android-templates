@@ -29,8 +29,8 @@
 | `title` | `String` | 必須 | |
 | `authors` | `String?` | | 複数は `、` で連結 |
 | `publisher` | `String?` | | |
-| `published_on`（`publishedOn`） | `String?` | | `YYYY` / `YYYY-MM` / `YYYY-MM-DD` |
-| `metadata_source`（`metadataSource`） | `String` | 必須・既定 `manual` | `manual` / `ndl` / `google`（`MetadataSource` の値） |
+| `published_on`（`publishedOn`） | `String?` | | `YYYY` / `YYYY-MM` / `YYYY-MM-DD`（手入力の値は形式を検査しない） |
+| `metadata_source`（`metadataSource`） | `String` | 必須・既定 `manual` | `manual` / `ndl` / `google`（`MetadataSource` の値）。既定は `@ColumnInfo(defaultValue = "manual")` と Kotlin の既定値の両方に書く |
 | `cover_url`（`coverUrl`） | `String?` | | 表紙の URL（Google Books から取れたときだけ。表示は Coil に URL を渡す） |
 | `created_at`（`createdAt`） | `Long` | | エポックミリ秒 |
 
@@ -101,7 +101,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 要素 | 内容 |
 |---|---|
 | 見出し | 手入力で登録 |
-| 「ISBN で探す」 | フォームの上に `TextButton`「ISBN で探す」。戻る履歴に `LookupRoute` があればそこまで戻る（`popBackStack<LookupRoute>(inclusive = false)`）。無ければ登録画面を閉じてから「ISBN で探す」タブへ切り替える |
+| 「ISBN で探す」 | フォームの上に `TextButton`「ISBN で探す」（右寄せ。上からこのボタン・エラー・入力欄）。戻る履歴に `LookupRoute` があればそこまで戻る（`popBackStack<LookupRoute>(inclusive = false)`）。無ければ登録画面を閉じてから「ISBN で探す」タブへ切り替える |
 | エラー | フォームの上に `errorContainer` 色の `Card` で `BookValidator` の文言を 1 行ずつ |
 | 入力欄 | `OutlinedTextField`、ラベルは ISBN・書名・著者・出版社・出版日。ISBN は数字キーボード、出版日のプレースホルダー「YYYY / YYYY-MM / YYYY-MM-DD」。`BookNewRoute(isbn)` は ISBN の初期値にする |
 | ボタン | 左から「キャンセル」（`TextButton`。前の画面へ戻る）「保存」（`Button`） |
@@ -125,7 +125,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 見出し（`TopAppBar`）の直下・画面の下端 | 16dp（一覧（`LazyColumn`）を除く） |
 | 要素の縦の間隔 | 同じまとまりの中は 8dp、まとまりの間は 16dp |
 | フォームの入力欄 | 幅いっぱい、欄の間は 8dp |
-| ボタンの並び | どの画面も横に並べて右寄せ、間は 8dp。主のボタン（`Button`）を右端に置く |
+| ボタンの並び | どの画面も横に並べて右寄せ（単独のボタンも右寄せ）、間は 8dp。主のボタン（`Button`）を右端に置く |
 | `Card` の内側 | 16dp。表紙と文字の間は 16dp、文字の行の間は 4dp |
 | 表紙の角 | 4dp の角丸（`MaterialTheme.shapes.extraSmall`） |
 | 「ラベル / 値」の並び（詳細） | ラベルは `labelMedium`・`onSurfaceVariant`、値は `bodyLarge`。ラベルと値の間は 2dp、項目の間は 12dp |
