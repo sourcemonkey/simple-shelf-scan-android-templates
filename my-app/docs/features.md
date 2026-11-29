@@ -77,9 +77,9 @@
 
 - **外部へは接続しない。** クライアントは MockWebServer に向ける。
 - 応答のサンプルを `app/src/test/resources/ndl/`（見つかる・巻数あり・該当なし。該当なしは `item` の無い RSS）と
-  `app/src/test/resources/google/`（見つかる・`totalItems: 0`）に置く。
+  `app/src/test/resources/google/`（見つかる・`totalItems: 0`・書名なし。書名なしは `items[0].volumeInfo` に `title` が無く `imageLinks.thumbnail` がある JSON）に置く。
 - 観点: NDL で見つかる（巻数の連結と著者名の正規化を含む）/ NDL で見つかり表紙は Google から /
-  NDL に無く Google で見つかる / どちらにも無い（`NotFound`）/ どちらも失敗（`Unavailable`）/
+  NDL に無く Google で見つかる / NDL で見つかり Google は書名なし（表紙なし）/ どちらにも無い（`NotFound`）/ どちらも失敗（`Unavailable`）/
   キーがあるときだけ `key` が付く。
 
 ## バーコードスキャン（`ScanRoute`）
