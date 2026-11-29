@@ -126,6 +126,7 @@ bin/emulator.sh install
 bin/emulator.sh launch
 bin/emulator.sh dump                  # 画面の文字・要素の位置を確かめる
 bin/emulator.sh tap "手入力で登録"     # 文字（または contentDescription）でタップ
+bin/emulator.sh wait 30 "停止しました"  # どれかの文字が出るまで待つ（秒数の上限つき）
 bin/emulator.sh type "Test Book"      # ASCII だけ打てる
 bin/emulator.sh hide-keyboard         # キーボードが出ていれば閉じる
 bin/emulator.sh screenshot tmp/screen.png

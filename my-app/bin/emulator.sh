@@ -8,6 +8,7 @@
 #   bin/emulator.sh launch                 アプリ（debug 版）を起動する
 #   bin/emulator.sh dump                   今の画面の要素を 1 行ずつ出す（text / desc / clickable / bounds）
 #   bin/emulator.sh tap <文字列>            text か content-desc が一致する要素の中心をタップする
+#   bin/emulator.sh wait <秒> <文字列>...    どれかの文字列を含む要素が出るまで 1 秒ごとに dump する（出なければ終了コード 1）
 #   bin/emulator.sh type <ASCII 文字列>     フォーカス中の入力欄に打つ（日本語は打てない）
 #   bin/emulator.sh key <KEYCODE>          キーを送る（例: KEYCODE_BACK、KEYCODE_ENTER）
 #   bin/emulator.sh hide-keyboard          キーボードが出ていれば閉じる（出ていなければ何もしない）
@@ -48,7 +49,7 @@ dump_nodes() {
 }
 
 cmd="${1:-}"
-[ -n "${cmd}" ] || { sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[ -n "${cmd}" ] || { sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 shift
 
 case "${cmd}" in
@@ -95,6 +96,25 @@ case "${cmd}" in
     read -r x1 y1 x2 y2 <<<"$(echo "${line}" | sed -E 's/.*bounds=\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\1 \2 \3 \4/')"
     "${ADB[@]}" shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
     echo "タップしました: ${target}"
+    ;;
+  wait)
+    require_running
+    limit="${1:?待つ秒数を指定してください}"
+    shift
+    [ "$#" -gt 0 ] || die "待つ文字列を指定してください。"
+    start_at=${SECONDS}
+    while :; do
+      nodes="$(dump_nodes)"
+      for t in "$@"; do
+        line="$(printf '%s\n' "${nodes}" | awk -F' [|] ' -v t="${t}" 'index($1, t) || index($2, t) { print; exit }')"
+        if [ -n "${line}" ]; then
+          echo "出ました（$((SECONDS - start_at)) 秒）: ${line}"
+          exit 0
+        fi
+      done
+      [ $((SECONDS - start_at)) -lt "${limit}" ] || die "${limit} 秒たっても出ませんでした: $*"
+      sleep 1
+    done
     ;;
   type)
     require_running

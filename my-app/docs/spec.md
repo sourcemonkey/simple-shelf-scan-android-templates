@@ -51,7 +51,7 @@
 | 条件 | 文言 |
 |---|---|
 | 書名が空白だけ | 書名を入力してください |
-| ISBN が空でなく `Isbn.normalize` が `null` | ISBN が正しくありません |
+| ISBN が空白だけでなく `Isbn.normalize` が `null` | ISBN が正しくありません |
 
 `BookInput.toBook(createdAt: Long): Book` で保存用に変換する。前後の空白は除き、空の項目は `null` にする。ISBN は正規化した ISBN-13 にする。
 

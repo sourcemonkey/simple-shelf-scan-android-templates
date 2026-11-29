@@ -12,6 +12,7 @@
 
 1. 依存の「DB」、「テスト」の `junit`・`kotlinx-coroutines-test`（`okhttp-mockwebserver` は Phase 3）、「画像」の `coil-compose`
    （`coil-network-okhttp` は Phase 3）を足す（プラグインと設定は Phase 1 で入れてある）。
+   ルートの `@Serializable` は推移的な依存の `kotlinx-serialization-core` で足りる（`kotlinx-serialization-json` は Phase 3）。
 2. `data/`: `Book`、`BookDao`、`AppDatabase`、`BookRepository`（登録・削除）。`domain/`: `Isbn`、`MetadataSource`、`BookInput`・`BookValidator`。
    `AppContainer` に `AppDatabase` と `BookRepository` を持たせる。
 3. `ui/Routes.kt` に `BooksRoute`・`BookDetailRoute`・`BookNewRoute`、`ShelfScanApp` に下部タブ・`NavHost`・`SnackbarHost`。
@@ -26,7 +27,7 @@
 - [ ] `bin/ci` が終了コード 0
 - [ ] `app/schemas/` に `AppDatabase` のスキーマ（version 1）があり、カラムが `docs/spec.md` の `books` の表と一致
 - [ ] `ui/Routes.kt` の 3 つのルートが `docs/spec.md` の表と一致
-- [ ] `docs/spec.md` の画面の文言が `strings.xml` にあり、Composable に日本語を直書きしていない
+- [ ] このフェーズで作る画面・要素の `docs/spec.md` の文言が `strings.xml` にあり、Composable に日本語を直書きしていない
 
 ## やらないこと
 
