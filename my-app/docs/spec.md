@@ -16,6 +16,8 @@
 - `AppContainer` は `AppDatabase`・`BookRepository`・`OkHttpClient`・取得クライアントなどを `lazy` で作って持つ。
   ViewModel は `viewModelFactory { initializer { … } }` で `AppContainer` から受け取る（Hilt は使わない）。
 - 画面の状態は ViewModel の `StateFlow<…UiState>` で持ち、Composable は `collectAsStateWithLifecycle()` で読む。
+  入力欄（`value: String` 版の `OutlinedTextField`）のある画面は、カーソルと変換中の文字が崩れないよう
+  `collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)` で読む。
 - テーマは Material 3 の既定（dynamic color は使わない。ライト / ダークは端末に従う）。
 
 ## データ
@@ -41,7 +43,7 @@
 
 - `Isbn.normalize(value: String?): String?` → ISBN-13 か `null`。ハイフン・空白を除き、ISBN-10（末尾 `X` 可。小文字も可）は
   チェックディジットを検証して ISBN-13 に変換する。ISBN-13 は 978 / 979 で始まりチェックディジットが正しいこと。
-- `Isbn.isValid13(value: String): Boolean`。
+- `Isbn.isValid13(value: String): Boolean` → 978 / 979 で始まりチェックディジットが正しい 13 桁の数字なら `true`（ハイフン・空白は除かない）。
 
 ### 入力の検査（`BookValidator`）
 
@@ -126,7 +128,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 要素の縦の間隔 | 同じまとまりの中は 8dp、まとまりの間は 16dp |
 | フォームの入力欄 | 幅いっぱい、欄の間は 8dp |
 | ボタンの並び | どの画面も横に並べて右寄せ（単独のボタンも右寄せ）、間は 8dp。主のボタン（`Button`）を右端に置く |
-| `Card` の内側 | 16dp。表紙と文字の間は 16dp、文字の行の間は 4dp |
+| `Card` の内側 | 16dp。表紙と文字の間は 16dp、文字の行の間は 4dp、文字とボタンの間は 8dp |
 | 表紙の角 | 4dp の角丸（`MaterialTheme.shapes.extraSmall`） |
 | 「ラベル / 値」の並び（詳細） | ラベルは `labelMedium`・`onSurfaceVariant`、値は `bodyLarge`。ラベルと値の間は 2dp、項目の間は 12dp |
 | FAB があるときの一覧 | `LazyColumn` の `contentPadding` の下を 88dp にする（最後の行が FAB に隠れない） |

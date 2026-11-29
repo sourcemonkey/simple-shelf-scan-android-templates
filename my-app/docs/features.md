@@ -62,7 +62,7 @@
 
 | 状態 | 表示 |
 |---|---|
-| 取得中 | `CircularProgressIndicator` と「書誌情報を取得しています…」 |
+| 取得中 | `Card` に入れず、`CircularProgressIndicator` と「書誌情報を取得しています…」を横に並べる（左寄せ、間は 16dp） |
 | 書誌あり | `Card` に表紙（72×102dp、`ContentScale.Crop`。`coverUrl` を Coil で表示。無ければ同じ大きさの `surfaceVariant` の箱）・書名（`titleMedium`）・著者・出版社 +「登録」（`Button`） |
 | 書誌なし（`NotFound`） | `tertiaryContainer` 色の `Card` に「見つかりませんでした」+「手入力で登録」（`TextButton` → `BookNewRoute(isbn)`） |
 | 取得できない（`Unavailable`） | 同じ色の `Card` に「書誌情報を取得できませんでした。通信状態を確かめてください。」+「手入力で登録」 |
@@ -102,7 +102,8 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 
 - 見出し「スキャン」（`TopAppBar`）
 - 1 行のボタン（右寄せ）: 左から「停止」（`OutlinedButton`。起動するまで押せない）「カメラを起動」（`Button`）
-- プレビュー（左右の余白の内側いっぱい・高さ 240dp・角丸 12dp（`shapes.medium`）。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く）
+- プレビュー（左右の余白の内側いっぱい・高さ 240dp・角丸 12dp（`shapes.medium`）。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く。
+  角丸の切り抜きを効かせるため `implementationMode` は `COMPATIBLE`。起動前・停止後の見た目は指定しない）
 - 状態表示（`liveRegion = Polite`）
 - 結果カード（`cancelable = true`）
 
@@ -137,7 +138,8 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 |---|---|
 | 978 / 979 で始まる 13 桁 | ISBN として処理する |
 | それ以外（192 で始まる価格コードなど） | 黙って無視する |
-| 直前 3 秒以内に処理したのと同じ値 | 無視する（二重読み取り防止。時刻はコンストラクタで受け取る `() -> Long` でテストから差し替える） |
+| カメラの起動後でない（停止の後に届いた値など） | 無視する |
+| 直前に処理した値と同じで、その値を最後に受け取ってから 3 秒以内 | 無視し、受け取った時刻を更新する（映し続けている間は読み直さない。3 秒以上映らなければ処理し直す。時刻はコンストラクタで受け取る `() -> Long` でテストから差し替える） |
 | 結果カードを処理中（取得中・登録中） | 無視する |
 
 ISBN として処理するときは、振動（`VibrationEffect.createOneShot(100, DEFAULT_AMPLITUDE)`）とビープ音
@@ -150,5 +152,6 @@ ISBN として処理するときは、振動（`VibrationEffect.createOneShot(10
 ### テスト
 
 - `ScanViewModel`（`kotlinx-coroutines-test`。`Dispatchers.setMain` を使う）: ISBN の値だけを処理する / 価格コードは無視 /
-  3 秒以内の同じ値は無視し、3 秒を過ぎれば処理する / 処理中の読み取りは無視 / キャンセルで結果が消え、同じ値をすぐ処理できる。
+  起動後でない値は無視 / 3 秒以内の同じ値は無視し、届き続ける限り 3 秒を過ぎても無視する / 同じ値が 3 秒以上届かなければ処理する /
+  処理中の読み取りは無視 / キャンセルで結果が消え、同じ値をすぐ処理できる。
 - カメラの映像と読み取りは自動テストしない（実機で手動で確かめる）。
