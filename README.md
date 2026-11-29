@@ -33,6 +33,10 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
     ├── CLAUDE.md              ← プロジェクトのルール（scaffold-only 範囲はコピー時に削除）
     ├── .claude/commands/      ← /verify
     ├── phases/                ← フェーズ 1〜4 の手順書（コピーしない）
+    │   ├── phase1-foundation.md ← 雛形・ビルド・エミュレータ
+    │   ├── phase2-books.md    ← Room・画面遷移・蔵書の手入力登録・一覧・詳細・削除・bin/ci
+    │   ├── phase3-lookup.md   ← 書誌情報の取得
+    │   └── phase4-scan.md     ← バーコードスキャン・エミュレータでの確認・README
     ├── docs/
     │   ├── setup.md           ← 前提ツール・版・ビルド設定・API キー・エミュレータ
     │   ├── spec.md            ← パッケージ構成・データ・画面と遷移・テスト
