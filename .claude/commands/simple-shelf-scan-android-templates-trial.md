@@ -33,7 +33,8 @@ export PATH="$(mise bin-paths -C my-app | paste -sd: -):$ANDROID_HOME/emulator:$
 
 ## 3. 洗い出し
 
-対象の各フェーズについて、`~/claude-trial-logs/simple-shelf-scan-android/phase<N>-*.log` の最新を一次情報にする。
+対象の各フェーズについて、`run-trial.sh` の出力 1 行目の `ログ:` にあるディレクトリ（`CC_TRIAL_LOG_DIR`。既定は
+`~/claude-trial-logs/simple-shelf-scan-android`）の `phase<N>-*.log` の最新を一次情報にする。
 1 行目の `transcript=` がそのセッションのトランスクリプト（JSONL。`grep` / `jq` で引く）。
 
 | 観点 | 調べること |
