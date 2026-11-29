@@ -22,7 +22,7 @@
 | 取得元 | クラス（`lookup/`） | リクエスト | 取り出す値 |
 |---|---|---|---|
 | 国立国会図書館サーチ | `NdlSearchClient` | `GET https://ndlsearch.ndl.go.jp/api/opensearch?isbn=<isbn13>`（RSS / XML） | 最初の `item` の `dc:title`（`dcndl:volume` があれば半角スペースで連結）/ `dc:creator`（正規化して重複を除き、`、` で連結）/ `dc:publisher` / `dcterms:issued` |
-| Google Books | `GoogleBooksClient` | `GET https://www.googleapis.com/books/v1/volumes?q=isbn:<isbn13>`（キーがあれば `&key=`） | `items[0].volumeInfo` の `title`（`subtitle` があれば全角空白で連結）/ `authors` / `publisher` / `publishedDate` / `imageLinks.thumbnail`（`http:` は `https:` にする） |
+| Google Books | `GoogleBooksClient` | `GET https://www.googleapis.com/books/v1/volumes?q=isbn:<isbn13>`（キーがあれば `&key=`） | `items[0].volumeInfo` の `title`（`subtitle` があれば全角空白で連結）/ `authors`（`、` で連結）/ `publisher` / `publishedDate` / `imageLinks.thumbnail`（`http:` は `https:` にする） |
 
 - 各クライアントは `OkHttpClient` と接続先のベース URL（`HttpUrl`）をコンストラクタで受け取る（テストで MockWebServer に向けるため）。
   `GoogleBooksClient` は API キー（`String`。空なら付けない）もコンストラクタで受け取る（本番は `BuildConfig.GOOGLE_BOOKS_API_KEY`）。
@@ -72,6 +72,7 @@
 
 `cancelable` のときは「登録」の左に「キャンセルする」（`OutlinedButton`）を横に並べ、
 「見つかりませんでした」「取得できませんでした」「ISBN として正しくありません」の表示にも付ける。
+どの表示でも「キャンセルする」はボタンの行（右寄せ）の左端に置く。
 
 ### テスト
 
@@ -101,7 +102,7 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 スマホで結果カードまでスクロール無しで見えるよう、上から次の順に詰めて置く。
 
 - 見出し「スキャン」（`TopAppBar`）
-- 1 行のボタン（右寄せ）: 左から「停止」（`OutlinedButton`。起動するまで押せない）「カメラを起動」（`Button`）
+- 1 行のボタン（右寄せ）: 左から「停止」（`OutlinedButton`。起動後だけ押せる。起動前・停止後・権限の拒否や起動の失敗の後は押せない）「カメラを起動」（`Button`）
 - プレビュー（左右の余白の内側いっぱい・高さ 240dp・角丸 12dp（`shapes.medium`）。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く。
   角丸の切り抜きを効かせるため `implementationMode` は `COMPATIBLE`。起動前・停止後の見た目は指定しない）
 - 状態表示（`liveRegion = Polite`）
@@ -129,7 +130,7 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 - `bindToLifecycle` が例外なく戻った時点を「起動後」とする。それまでの例外だけを「背面カメラが無い」「それ以外の失敗」にし、
   その後に非同期で起きるカメラの失敗は監視しない。
 - 「カメラを使えません（<例外のクラス名>）」は、起動の失敗が `ExecutionException` に包まれていれば原因の例外の単純名を出す。
-- 「カメラを起動しています…」の間は「停止」も押せない。起動中・起動後の「カメラを起動」は何もしない。
+- 起動中・起動後の「カメラを起動」は何もしない。
 - 登録してもカメラは止めず、続けて次の本を読める。
 
 ### 読み取った値の扱い（`ScanViewModel`）
