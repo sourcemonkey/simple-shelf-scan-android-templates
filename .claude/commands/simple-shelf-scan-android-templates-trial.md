@@ -8,6 +8,13 @@ argument-hint: <開始フェーズ> [<終了フェーズ>]
 **行うのは実行と洗い出しまで。** 次はユーザーが行うので、提案に留めて実行しない:
 `bin/reset-phase.sh`、テンプレート・`patches/` の修正や削除、コミット。
 
+このセッションのシェルには `my-app/` の JDK と Android SDK のパスが無い。`my-app/bin/` のスクリプトと `./gradlew` は、
+`run-trial.sh` と同じパスを先頭に足して実行する:
+
+```sh
+export PATH="$(mise bin-paths -C my-app | paste -sd: -):$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+```
+
 ## 1. 事前確認
 
 次を 1 回の呼び出しでまとめて取り、`prompts/trial-phase.md` の前提条件 1・2 の表と照合する。
@@ -32,7 +39,7 @@ argument-hint: <開始フェーズ> [<終了フェーズ>]
 | 観点 | 調べること |
 |---|---|
 | 結末 | `[phase-result]` の値、`run-trial.sh` の出力の中断理由 |
-| 完了の妥当性 | `status=ok` でも、手順書の完了基準のうちコマンドで確かめられるもの（`bin/ci`・`git check-ignore`・`app/schemas/` 等）を `my-app/` で実行して照合する。JDK を使うコマンドは `mise exec -- ` を前に付ける。エミュレータでの確認は `bin/emulator.sh start` → `install` → `launch` → `dump` で手順書の期待と照合し、`stop` で止める |
+| 完了の妥当性 | `status=ok` でも、手順書の完了基準のうちコマンドで確かめられるもの（`bin/ci`・`git check-ignore`・`app/schemas/` 等）を `my-app/` で実行して照合する（上のパスを足す）。エミュレータでの確認は `bin/emulator.sh start` → `install` → `launch` → `dump` で手順書の期待と照合し、`stop` で止める |
 | 報告の不備 | `prompts/trial-phase.md`「報告」の必須項目の欠け・空欄 |
 | ツールのエラー | ログ末尾の `[tool-errors]` の各件の原因。`prompts/trial-phase.md`「ツールの制約」や手順書の書き方で防げたか |
 | トライアルのコミット | `git log <開始コミット>..HEAD` の各コミットの対象ファイルと本文。`my-app/app/` など生成物の混入、指示ファイルへの経緯の記述 |
