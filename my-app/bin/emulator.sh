@@ -10,6 +10,7 @@
 #   bin/emulator.sh tap <文字列>            text か content-desc が一致する要素の中心をタップする
 #   bin/emulator.sh type <ASCII 文字列>     フォーカス中の入力欄に打つ（日本語は打てない）
 #   bin/emulator.sh key <KEYCODE>          キーを送る（例: KEYCODE_BACK、KEYCODE_ENTER）
+#   bin/emulator.sh hide-keyboard          キーボードが出ていれば閉じる（出ていなければ何もしない）
 #   bin/emulator.sh grant <権限>            debug 版に実行時の権限を与える（例: android.permission.CAMERA）
 #   bin/emulator.sh reset-app              アプリのデータを消す（エミュレータ上のみ）
 #   bin/emulator.sh screenshot <png>       スクリーンショットを保存する（tmp/ の下を使う）
@@ -104,6 +105,15 @@ case "${cmd}" in
   key)
     require_running
     "${ADB[@]}" shell input keyevent "${1:?KEYCODE を指定してください}"
+    ;;
+  hide-keyboard)
+    require_running
+    if "${ADB[@]}" shell dumpsys input_method | grep -q 'mInputShown=true'; then
+      "${ADB[@]}" shell input keyevent KEYCODE_BACK
+      echo "キーボードを閉じました。"
+    else
+      echo "キーボードは出ていません。"
+    fi
     ;;
   grant)
     require_running

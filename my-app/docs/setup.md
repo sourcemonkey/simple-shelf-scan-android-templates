@@ -50,9 +50,14 @@ AGP 9 は Kotlin を内蔵しているので `org.jetbrains.kotlin.android` は*
 | Java / Kotlin のターゲット | 17（`compileOptions` の `sourceCompatibility` / `targetCompatibility` と `kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }`） |
 | `testOptions` | `unitTests.isReturnDefaultValues = true`（JVM のテストで `android.util.Log` などを呼んでも落ちないように） |
 | `room` | `schemaDirectory("$projectDir/schemas")`（`app/schemas/` を追跡する） |
+| `ktlint` | `version = libs.versions.ktlint.get()`（ktlint 本体の版を toml に合わせる） |
+| `lint` | `disable += setOf("AndroidGradlePluginVersion", "GradleDependency")`（新しい版の案内は出さない。版は「バージョン」の表でまとめて上げる） |
 
 アプリ名は `res/values/strings.xml` の `app_name` が「ShelfScan」、`src/debug/res/values/strings.xml` で「ShelfScan (debug)」に上書きする。
-ランチャーアイコンは adaptive icon（`mipmap-anydpi-v26/ic_launcher.xml`。前景は本を表すベクター、背景は単色）。
+ランチャーアイコンは adaptive icon（`mipmap-anydpi/ic_launcher.xml`。前景は本を表すベクター、背景は単色）。
+
+`AndroidManifest.xml` の `application` のテーマは `@style/Theme.ShelfScan`（`res/values/themes.xml` の親は `android:Theme.Material.Light.NoActionBar`、
+`res/values-night/themes.xml` は `android:Theme.Material.NoActionBar`）。`MainActivity` は `android:windowSoftInputMode="adjustResize"`。
 
 ### 依存
 
@@ -121,6 +126,7 @@ bin/emulator.sh launch
 bin/emulator.sh dump                  # 画面の文字・要素の位置を確かめる
 bin/emulator.sh tap "手入力で登録"     # 文字（または contentDescription）でタップ
 bin/emulator.sh type "Test Book"      # ASCII だけ打てる
+bin/emulator.sh hide-keyboard         # キーボードが出ていれば閉じる
 bin/emulator.sh screenshot tmp/screen.png
 bin/emulator.sh logcat                # クラッシュしたとき
 bin/emulator.sh stop

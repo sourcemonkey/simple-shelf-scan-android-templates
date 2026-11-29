@@ -4,7 +4,7 @@
 
 | 置き場 | 中身 |
 |---|---|
-| 直下 | `ShelfScanApplication`（`AppContainer` を 1 つ持つ）、`MainActivity`（`setContent` で `ShelfScanApp` を出すだけ）、`AppContainer` |
+| 直下 | `ShelfScanApplication`（`AppContainer` を 1 つ持つ）、`MainActivity`（`enableEdgeToEdge()` を呼び、`setContent` で `ShelfScanApp` を出すだけ）、`AppContainer` |
 | `data/` | `AppDatabase`、`Book`（Room の `@Entity`）、`BookDao`、`BookRepository` |
 | `domain/` | `Isbn`、`BookInput` と `BookValidator`、`MetadataSource` |
 | `lookup/` | 書誌情報の取得と登録（`docs/features.md`） |
@@ -34,7 +34,7 @@
 | `cover_url`（`coverUrl`） | `String?` | | 表紙の URL（Google Books から取れたときだけ。表示は Coil に URL を渡す） |
 | `created_at`（`createdAt`） | `Long` | | エポックミリ秒 |
 
-- `AppDatabase` は `version = 1`、`exportSchema = true`。スキーマは `app/schemas/` に書き出して追跡する。
+- `AppDatabase` は `version = 1`、`exportSchema = true`、DB ファイル名は `shelfscan.db`。スキーマは `app/schemas/` に書き出して追跡する。
 - `BookDao`: `observeAll(): Flow<List<Book>>`（新しい順。`created_at DESC, id DESC`）、`observe(id)`、`insert`、`delete`。
 
 ### `Isbn`（`domain/Isbn.kt`。`object`）
@@ -75,13 +75,14 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
   `NavHost` に `padding(innerPadding).consumeWindowInsets(innerPadding)` を付ける。下部タブを隠す画面では `SnackbarHost` に
   `navigationBarsPadding()` を付ける。各画面は自分の `Scaffold` で `TopAppBar` を出す。
 - スナックバーは `ShelfScanApp` の `SnackbarHostState` 1 つで出し、画面を移った後も表示が続くようにする。
+- 入力欄のある画面（手入力で登録・ISBN で探す）は、内容を縦スクロールの `Column` に置いて `imePadding()` を付ける（キーボードに隠れない）。
 
 ### 本棚（`BooksRoute`）
 
 | 要素 | 内容 |
 |---|---|
 | 見出し | 本棚 |
-| 一覧 | `LazyColumn` に 1 冊 1 行の `ListItem`: 先頭に表紙（48×68dp、`ContentScale.Crop`。無ければ同じ大きさの `surfaceVariant` の箱）、見出しに書名、補足に著者。行のタップで詳細へ |
+| 一覧 | `LazyColumn` に 1 冊 1 行の `ListItem`: 先頭に表紙（48×68dp、`ContentScale.Crop`。無ければ同じ大きさの `surfaceVariant` の箱）、見出し（末尾の `content` ラムダ。`headlineContent` 引数の版は非推奨）に書名、補足に著者。行のタップで詳細へ |
 | 0 件 | 「蔵書がありません。」 |
 | FAB | `ShelfScanApp` の `Scaffold` の `floatingActionButton` に置き、本棚のときだけ出す（スナックバーが FAB を避ける）。`ExtendedFloatingActionButton`（追加アイコン +「手入力で登録」）→ `BookNewRoute()`。アイコンの `contentDescription` は「手入力で登録」（`text` は読み上げ情報に出ない） |
 
@@ -100,10 +101,10 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 要素 | 内容 |
 |---|---|
 | 見出し | 手入力で登録 |
-| 「ISBN で探す」 | フォームの上に `TextButton`「ISBN で探す」→ 「ISBN で探す」タブへ |
+| 「ISBN で探す」 | フォームの上に `TextButton`「ISBN で探す」。戻る履歴に `LookupRoute` があればそこまで戻る（`popBackStack<LookupRoute>(inclusive = false)`）。無ければ登録画面を閉じてから「ISBN で探す」タブへ切り替える |
 | エラー | フォームの上に `errorContainer` 色の `Card` で `BookValidator` の文言を 1 行ずつ |
 | 入力欄 | `OutlinedTextField`、ラベルは ISBN・書名・著者・出版社・出版日。ISBN は数字キーボード、出版日のプレースホルダー「YYYY / YYYY-MM / YYYY-MM-DD」。`BookNewRoute(isbn)` は ISBN の初期値にする |
-| ボタン | 「保存」（`Button`）と「キャンセル」（`TextButton`。前の画面へ戻る） |
+| ボタン | 左から「キャンセル」（`TextButton`。前の画面へ戻る）「保存」（`Button`） |
 | 保存後 | 詳細へ移り（登録画面は戻る履歴から外す）、スナックバー「登録しました: <書名>」 |
 
 ### ISBN で探す（`LookupRoute`）と結果カード
@@ -124,7 +125,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 見出し（`TopAppBar`）の直下・画面の下端 | 16dp（一覧（`LazyColumn`）を除く） |
 | 要素の縦の間隔 | 同じまとまりの中は 8dp、まとまりの間は 16dp |
 | フォームの入力欄 | 幅いっぱい、欄の間は 8dp |
-| ボタンの並び | 横に並べ、間は 8dp。フォームと結果カードのボタンは右寄せ |
+| ボタンの並び | どの画面も横に並べて右寄せ、間は 8dp。主のボタン（`Button`）を右端に置く |
 | `Card` の内側 | 16dp。表紙と文字の間は 16dp、文字の行の間は 4dp |
 | 表紙の角 | 4dp の角丸（`MaterialTheme.shapes.extraSmall`） |
 | 「ラベル / 値」の並び（詳細） | ラベルは `labelMedium`・`onSurfaceVariant`、値は `bodyLarge`。ラベルと値の間は 2dp、項目の間は 12dp |

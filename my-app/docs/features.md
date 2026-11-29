@@ -33,6 +33,9 @@
   ログに出すのは取得元の名前と、HTTP ステータスか例外のクラス名だけ（URL には API キーが入るので、URL・例外のメッセージ・`Throwable` は渡さない）。
 - JSON は kotlinx.serialization（`ignoreUnknownKeys = true`）。XML は `DocumentBuilderFactory`（`isNamespaceAware = true`。
   要素は `getElementsByTagNameNS(名前空間 URI, ローカル名)` で引く。JVM のテストでもそのまま動く）。
+- NDL の名前空間 URI: `dc` = `http://purl.org/dc/elements/1.1/`、`dcterms` = `http://purl.org/dc/terms/`、
+  `dcndl` = `http://ndl.go.jp/dcndl/terms/`（`rss`・`channel`・`item` は名前空間なし）。テストのサンプルも同じ URI で書く。
+  ルート要素が `rss` でなければ「失敗」、`item` が無いか最初の `item` に `dc:title` が無ければ「該当なし」。
 - 出版日は `YYYY` / `YYYY-MM` / `YYYY-MM-DD` に正規化できたものだけ入れる（できなければ `null`）。
   NDL は `2003.6` のように `.` 区切り・月が 1 桁で返るため、`-` 区切り・2 桁に直す（`2003-06`）。
 - NDL の `dc:creator` は目録形式（`永野, 護, 1960-`）で、同じ人が `夏目, 漱石` と `夏目 漱石` のように重複して返る。
@@ -66,7 +69,7 @@
 | 登録中 | 「登録」と「キャンセルする」を押せなくする |
 | 登録後 | `primaryContainer` 色の `Card` に「登録しました: <書名>」+「詳細を見る」（`TextButton` → `BookDetailRoute`） |
 
-`cancelable` のときは「登録」の右に「キャンセルする」（`OutlinedButton`）を横に並べ、
+`cancelable` のときは「登録」の左に「キャンセルする」（`OutlinedButton`）を横に並べ、
 「見つかりませんでした」「取得できませんでした」「ISBN として正しくありません」の表示にも付ける。
 
 ### テスト
@@ -84,7 +87,7 @@
 
 CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置く）と、
 `MlKitAnalyzer`（`androidx.camera:camera-mlkit-vision`）+ ML Kit の `BarcodeScanning`（モデル同梱版）。
-`BarcodeScannerOptions` は `FORMAT_EAN_13` だけ。解析の座標系は `COORDINATE_SYSTEM_VIEW_REFERENCED`。
+`BarcodeScannerOptions` は `FORMAT_EAN_13` だけ。解析の座標系は `ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED`（`CameraController` の同名の定数は非推奨）。
 
 ### 権限
 
@@ -97,10 +100,12 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 スマホで結果カードまでスクロール無しで見えるよう、上から次の順に詰めて置く。
 
 - 見出し「スキャン」（`TopAppBar`）
-- 1 行のボタン: 「カメラを起動」（`Button`）「停止」（`OutlinedButton`。起動するまで押せない）
+- 1 行のボタン（右寄せ）: 左から「停止」（`OutlinedButton`。起動するまで押せない）「カメラを起動」（`Button`）
 - プレビュー（左右の余白の内側いっぱい・高さ 240dp・角丸 12dp（`shapes.medium`）。`PreviewView.ScaleType.FILL_CENTER` で横長に切り抜く）
 - 状態表示（`liveRegion = Polite`）
 - 結果カード（`cancelable = true`）
+
+ボタン・プレビュー・状態表示は 1 つのまとまりで間は 8dp、状態表示と結果カードの間は 16dp。
 
 | 時点 | 状態表示の文言 |
 |---|---|

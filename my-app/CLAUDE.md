@@ -1,7 +1,8 @@
 # Project: ShelfScan（シェルフスキャン）
 
 書籍のバーコード（ISBN）をカメラで読み取って作る蔵書管理の Android アプリ。
-端末内で完結する（自前のサーバー・ログインは無い）。外部への通信は書誌情報の取得（国立国会図書館サーチ / Google Books）だけ。
+端末内で完結する（自前のサーバー・ログインは無い）。アプリのコードが行う外部への通信は、書誌情報と表紙画像の取得（国立国会図書館サーチ / Google Books）だけ。
+ML Kit は、利用状況と診断の情報を自身で Google へ送る。
 
 applicationId / パッケージ: `com.example.shelfscan`（debug 版は `com.example.shelfscan.debug`）
 
