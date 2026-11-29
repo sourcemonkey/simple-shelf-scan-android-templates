@@ -29,9 +29,9 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 │   └── init-project.sh        ← 完成した my-app/ を独立したリポジトリとしてコピー
 ├── prompts/trial-phase.md     ← ヘッドレス実行用プロンプト
 ├── patches/                   ← ヘッドレス実行からの申し送り（issue-*.md）
-└── my-app/                    ← 生成するアプリのルート（ここで claude を起動）
+└── my-app/                    ← 生成するアプリのルート
     ├── CLAUDE.md              ← プロジェクトのルール（scaffold-only 範囲はコピー時に削除）
-    ├── .claude/commands/      ← /phase <N>・/verify
+    ├── .claude/commands/      ← /verify
     ├── phases/                ← フェーズ 1〜4 の手順書（コピーしない）
     ├── docs/
     │   ├── setup.md           ← 前提ツール・版・ビルド設定・API キー・エミュレータ
@@ -59,23 +59,14 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 
 ## 使い方
 
-### 対話で進める
-
-```sh
-cd my-app
-claude
-```
-
-```
-/phase 1  → /verify    雛形・ビルド・エミュレータ
-/phase 2  → /verify    Room・画面遷移・蔵書の手入力登録・一覧・詳細・削除・bin/ci
-/phase 3  → /verify    書誌情報の取得（国立国会図書館サーチ → Google Books）
-/phase 4  → /verify    バーコードスキャン・エミュレータでの確認・README
-```
-
-フェーズの切れ目で `/clear` すると文脈が積み上がりません。
-
 ### ヘッドレスでトライアルを回す
+
+| フェーズ | 内容 |
+|---|---|
+| 1 | 雛形・ビルド・エミュレータ |
+| 2 | Room・画面遷移・蔵書の手入力登録・一覧・詳細・削除・`bin/ci` |
+| 3 | 書誌情報の取得（国立国会図書館サーチ → Google Books） |
+| 4 | バーコードスキャン・エミュレータでの確認・README |
 
 ```sh
 bin/reset-phase.sh 1     # テンプレート状態へ（エミュレータ上のアプリも消す）

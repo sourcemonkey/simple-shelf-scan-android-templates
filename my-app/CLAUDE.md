@@ -23,7 +23,7 @@ DB は Room、HTTP は OkHttp、バーコードは CameraX + ML Kit。minSdk 26 
 <!-- scaffold-only:start -->
 ## 開発フェーズ（順序厳守）
 
-`/phase <N>` で `phases/phase<N>-*.md` を実行し、終わったら `/verify`。
+`phases/phase<N>-*.md` を実行し、終わったら `.claude/commands/verify.md` の手順でセルフチェックする。
 
 1. 雛形・ビルド・エミュレータ
 2. Room・画面遷移・蔵書の手入力登録・一覧・詳細・削除・`bin/ci`

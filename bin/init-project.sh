@@ -25,7 +25,6 @@ DEST="$(cd "${DEST}" && pwd)"
 
 rsync -a \
   --exclude '/phases/' \
-  --exclude '/.claude/commands/phase.md' \
   --exclude '/.claude/settings.local.json' \
   --exclude '/CLAUDE.local.md' \
   --exclude '/.gradle/' --exclude '/.kotlin/' --exclude '/build/' --exclude '/app/build/' \
