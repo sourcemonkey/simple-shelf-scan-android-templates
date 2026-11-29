@@ -1,24 +1,10 @@
-"""Shared helpers for the shunt-lite hooks (Python 3.6+, standard library only).
-
-Modes (switch files in <project>/.claude/):
-  shunt-off  -> everything passes (highest priority)
-  shunt-on   -> saving mode: ordinary code is also checked with the strict limits
-  (neither)  -> default: only logs / generated files (strict limits) and very
-                large files (relaxed limits) are stopped
-
-Limits (env, set in .claude/settings.json "env"):
-  SHUNT_MIN_LINES / SHUNT_MAX_BYTES    strict limits   (default 350 lines / 50 KB)
-  SHUNT_AUTO_LINES / SHUNT_AUTO_BYTES  relaxed limits  (default 2000 lines / 200 KB)
-  SHUNT_LOG_PATTERNS                   comma-separated file-name patterns treated
-                                       as logs / generated files
-"""
+# 説明は同じディレクトリの README.md
 
 import fnmatch
 import json
 import os
 import sys
 
-# File types the Read tool handles natively (images, PDFs, notebooks): never block.
 SKIP_EXTENSIONS = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".tif", ".tiff",
     ".pdf", ".ipynb",
@@ -48,8 +34,6 @@ LOG_PATTERNS = [
 
 
 def defer_to_project_copy():
-    """A user-level copy steps aside when the project ships its own copy of this
-    hook (registered in the project's .claude/settings.json), so it runs once."""
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR")
     if not project_dir:
         return
@@ -60,7 +44,6 @@ def defer_to_project_copy():
 
 
 def load_input():
-    """Read the hook JSON from stdin. Any problem -> let the tool call through."""
     defer_to_project_copy()
     try:
         data = json.load(sys.stdin)
@@ -72,8 +55,6 @@ def load_input():
 
 
 class Context:
-    """Who is calling and which mode is active."""
-
     def __init__(self, data):
         project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
         flag_dir = os.path.join(project_dir, ".claude")
@@ -81,8 +62,6 @@ class Context:
         self.saving = os.path.exists(os.path.join(flag_dir, "shunt-on"))
         agent = data.get("agent_type") or ""
         self.is_bulk_reader = agent == "bulk-reader"
-        # Any other subagent: it can't call bulk-reader, so only logs /
-        # generated files are checked, and the message says how to read them.
         self.is_other_agent = bool(agent) and not self.is_bulk_reader
 
     @property
@@ -100,13 +79,12 @@ def is_log_like(path):
 
 
 def limits_for(path, ctx):
-    """Return (max_lines, max_bytes, kind) for this file, or None = never block."""
     if os.path.splitext(path)[1].lower() in SKIP_EXTENSIONS:
         return None
     if is_log_like(path):
         return MIN_LINES, MAX_BYTES, "log"
     if ctx.is_other_agent:
-        return None  # ordinary code: other subagents read freely
+        return None
     if ctx.saving:
         return MIN_LINES, MAX_BYTES, "code"
     return AUTO_LINES, AUTO_BYTES, "code"
@@ -121,8 +99,6 @@ def is_binary(path):
 
 
 def file_stats(path, byte_limit):
-    """Return (bytes, lines). lines is None when the file is bigger than
-    byte_limit (no need to count: it is too big either way)."""
     size = os.path.getsize(path)
     if size > byte_limit:
         return size, None
@@ -138,7 +114,6 @@ def file_stats(path, byte_limit):
 
 
 def avg_line_bytes(path, sample=1 << 16):
-    """Average bytes per line, estimated from the start of the file."""
     with open(path, "rb") as f:
         head = f.read(sample)
     return max(1, len(head) // max(1, head.count(b"\n")))
@@ -158,6 +133,5 @@ def limit_label(max_lines, max_bytes):
 
 
 def block(message):
-    """Exit code 2 blocks the tool call; stderr is shown to Claude."""
     sys.stderr.write(message.strip() + "\n")
     sys.exit(2)

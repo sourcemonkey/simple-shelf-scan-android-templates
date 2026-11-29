@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for the Bash tool.
-
-Stops shell commands that would print a large part of a file into the
-context, so the Read hook can't be sidestepped:
-  - cat / less / more / bat / nl on a file over the limits
-  - head / tail printing more than the limits
-    e.g. `tail -n 5000 app.log`, `tail -n +1 big.php`, `cat app.log | tail -n 3000`
-Passes:
-  - pipelines through a filter (grep, rg, awk, sed, wc, sort, jq, ...)
-  - output redirected to a file (`cat big.php > copy.php`): nothing reaches the context
-When in doubt the hook lets the command run (fail open).
-"""
+# 説明は同じディレクトリの README.md
 
 import os
 import re
@@ -22,7 +11,7 @@ import shunt_common as sc  # noqa: E402
 
 READERS = {"cat", "less", "more", "bat", "nl"}
 HEAD_TAIL = {"head", "tail"}
-PASSTHROUGH = {"tee"}  # copies everything to stdout: not a filter
+PASSTHROUGH = {"tee"}
 SEPARATORS = {"&&", "||", ";", "&"}
 OUT_REDIRECTS = {">", ">>", ">|", "&>", "&>>"}
 CONTEXT_TARGETS = {"/dev/stdout", "/dev/tty", "/dev/stderr"}
@@ -45,12 +34,11 @@ def tokenize(line):
 
 
 def statements(cmd):
-    """Yield each statement as a list of pipeline stages (lists of tokens)."""
     for line in cmd.splitlines():
         try:
             tokens = tokenize(line)
         except ValueError:
-            continue  # unbalanced quotes etc.: don't guess
+            continue
         stmt, stage = [], []
         for tok in tokens:
             if tok in SEPARATORS:
@@ -72,7 +60,6 @@ def statements(cmd):
 
 
 def split_redirects(stage):
-    """Return (words, input_files, stdout_to_file) with redirections removed."""
     words, inputs, to_file = [], [], False
     i = 0
     while i < len(stage):
@@ -83,7 +70,7 @@ def split_redirects(stage):
             if stderr_only:
                 words.pop()
             elif tok == ">&" and nxt is not None and nxt.isdigit():
-                pass  # fd duplication such as 1>&2
+                pass
             elif nxt is not None and nxt not in CONTEXT_TARGETS:
                 to_file = True
             i += 2
@@ -99,12 +86,11 @@ def split_redirects(stage):
 
 
 def prog(words):
-    words = [w for w in words if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w)]  # VAR=x
+    words = [w for w in words if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w)]
     return (os.path.basename(words[0]), words[1:]) if words else ("", [])
 
 
 def parse_head_tail(name, args):
-    """Return (mode, count, from_start, files). mode is 'lines' or 'bytes'."""
     mode, count, files = "lines", "10", []
     i = 0
     while i < len(args):
@@ -120,7 +106,7 @@ def parse_head_tail(name, args):
             mode, count = "lines", m_lines.group(1)
         elif m_bytes:
             mode, count = "bytes", m_bytes.group(1)
-        elif re.match(r"^-\d+$", a):  # old style: head -500
+        elif re.match(r"^-\d+$", a):
             mode, count = "lines", a[1:]
         elif not a.startswith("-"):
             files.append(a)
@@ -144,9 +130,8 @@ def resolve(arg):
 
 
 def estimate(path, max_bytes, mode="lines", n=None, from_start=True):
-    """Estimated (lines, bytes) printed from this file."""
     size, lines = sc.file_stats(path, max_bytes)
-    if n is None or from_start:  # whole file
+    if n is None or from_start:
         return lines, size
     if mode == "bytes":
         return None, min(n, size)
@@ -158,14 +143,13 @@ hits = []
 for stmt in statements(command):
     parsed = [split_redirects(stage) for stage in stmt]
     if parsed[-1][2]:
-        continue  # final output goes to a file, not to the context
+        continue
     progs = [prog(words) for words, _, _ in parsed]
     names = [p[0] for p in progs]
     allowed = READERS | HEAD_TAIL | PASSTHROUGH
     if len(stmt) > 1 and any(n not in allowed for n in names):
-        continue  # a filter in the pipeline: targeted read
+        continue
 
-    # Smallest head/tail line limit applied later in the pipeline, if any.
     limit = None
     for name, args in progs[1:]:
         if name in HEAD_TAIL:

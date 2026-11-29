@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for the Read tool.
-
-Blocks a full read of a file that is over the limits for its kind and mode
-(see shunt_common.py). Ranged reads (offset/limit) always pass, so edits work.
-"""
+# 説明は同じディレクトリの README.md
 
 import os
 import sys
@@ -18,7 +14,7 @@ if ctx.skip_all:
 
 tool_input = data.get("tool_input") or {}
 if tool_input.get("offset") is not None or tool_input.get("limit") is not None:
-    sys.exit(0)  # targeted read
+    sys.exit(0)
 
 path = str(tool_input.get("file_path") or "")
 if not path or not os.path.isfile(path):

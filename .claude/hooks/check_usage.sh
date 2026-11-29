@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# 5時間セッションの使用率とリセット時刻を取得(60秒キャッシュ)
-# 出力: "使用率% リセット時刻(epoch秒)"  例: "42 1770412938"
+# 説明は同じディレクトリの README.md
 set -euo pipefail
 
 CACHE="$HOME/.claude/cc-guard-usage.txt"
@@ -8,13 +7,11 @@ TTL="${CC_GUARD_CACHE_TTL:-60}"
 CREDS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json"
 now=$(date +%s)
 
-# キャッシュが新しければ再利用(APIのレート制限が厳しいため必須)
 if [[ -f "$CACHE" ]]; then
   mtime=$(stat -c %Y "$CACHE" 2>/dev/null || stat -f %m "$CACHE")
   (( now - mtime < TTL )) && { cat "$CACHE"; exit 0; }
 fi
 
-# OAuthトークン取得(Linux/Windows: credentials.json / macOS: Keychainも試行)
 token=$(jq -r '.claudeAiOauth.accessToken // empty' "$CREDS" 2>/dev/null || true)
 if [[ -z "$token" && "$(uname)" == "Darwin" ]]; then
   token=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null \
@@ -33,10 +30,8 @@ util=$(echo "$resp"  | jq -r '.five_hour.utilization // empty' || true)
 resets=$(echo "$resp" | jq -r '.five_hour.resets_at   // empty' || true)
 [[ -z "$util" || -z "$resets" ]] && { [[ -f "$CACHE" ]] && cat "$CACHE" || echo "0 0"; exit 0; }
 
-# 0-1の小数で返るケースに備え正規化(通常は0-100)
 pct=$(awk -v u="$util" 'BEGIN{ if (u<=1.0) u*=100; printf "%.0f", u }')
 epoch=$(date -d "$resets" +%s 2>/dev/null \
   || python3 -c "from datetime import datetime;print(int(datetime.fromisoformat('$resets'.replace('Z','+00:00')).timestamp()))")
 
 echo "$pct $epoch" | tee "$CACHE"
-
