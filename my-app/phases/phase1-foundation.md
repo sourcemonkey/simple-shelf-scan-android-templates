@@ -37,7 +37,7 @@
 - [ ] `app/build.gradle.kts` の `applicationId`・SDK の版・`debug` の `applicationIdSuffix` が `docs/setup.md` と一致
 - [ ] `org.jetbrains.kotlin.android` を適用していない、版を `app/build.gradle.kts` に直書きしていない（すべて `libs.`）
 - [ ] エミュレータで debug 版（`com.example.shelfscan.debug`）が起動し、「本棚」「蔵書がありません。」が出る
-- [ ] `git status --short` に `local.properties`・`build/` が出ていない
+- [ ] `git status --short -uall` に `local.properties`・`build/` が出ていない
 
 ## やらないこと
 

@@ -19,8 +19,8 @@
 
 ## 実行
 
-1. 前提条件を確かめたら、ファイルを読む・コマンドを打つより先に `my-app/` へ `cd` し（単独で実行し、その結果が返ってから次の応答で `pwd` を打って確かめる）、
-   以降は `my-app/` からの相対パスで書く。`phases/phase<N>-*.md` を Read してその手順を実行する（スラッシュコマンドは使わない）。
+1. 前提条件 1 を確かめたら、ファイルを読む・コマンドを打つより先に `my-app/` へ `cd` し（単独で実行し、その結果が返ってから次の応答で `pwd` を打って確かめる）、
+   前提条件 2 はその後に確かめる。以降は `my-app/` からの相対パスで書く。`phases/phase<N>-*.md` を Read してその手順を実行する（スラッシュコマンドは使わない）。
 2. 終わったら `.claude/commands/verify.md` を Read して、その手順でセルフチェックする。未達なら直して繰り返す。
 
 ### ツールの制約（ヘッドレスで拒否される形）
@@ -38,6 +38,7 @@
 | `rm` | `git clean -fdxq <path>` |
 | `git -C <dir> ...` | `my-app/` のまま、`git add ../patches/<file>` と相対パスで指定する |
 | `bash -c` / `python3 -c` など、インタプリタへコードを直接渡す形 | ファイルに書いて実行するか、`grep` / `cat` で済ませる |
+| `aapt2` などビルドツールの直接実行 | マージ後の manifest（`app/build/intermediates/merged_manifests/`）を `grep -rn` で読む |
 | `.claude/` 配下への書き込み | 変更点を `patches/issue-*.md` に書く |
 | deny リスト（`rm -rf`・`adb uninstall`・`adb -d` など） | 依存しない手順にする。必要ならユーザーへ申し送る |
 
