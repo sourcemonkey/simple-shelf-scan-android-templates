@@ -3,27 +3,24 @@
 Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android アプリ」を **4 フェーズ**で生成させるテンプレートキット。
 題材は、書籍のバーコードをスキャンして作る蔵書管理アプリ **ShelfScan**（利用者 1 人・自分の端末に入れて使う）。
 
-[simple-shelf-scan-templates](../simple-shelf-scan-templates)（Rails 8 + MySQL・4 フェーズ）の Android 版。
-
-| | Rails 版 | このキット |
-|---|---|---|
-| 構成 | Rails（Hotwire）+ MySQL、Puma が HTTPS | Kotlin + Compose（単一モジュール）+ Room。サーバー無し |
-| 外部通信 | サーバーから NDL / Google Books | 端末から NDL / Google Books を直接 |
-| 認証 | ログイン（1 人） | 無し（端末の画面ロックに任せる） |
-| スキャン | ブラウザ + ZXing | CameraX + ML Kit（モデル同梱） |
-| 動作確認 | `curl` で実サーバー | 画面なしのエミュレータ（`bin/emulator.sh`） |
-| 配布 | 本番 Docker | debug 版を `adb install`（デモ用途） |
-| 秘密情報 | `.env.local` → キーチェーン | Gradle がビルド時にキーチェーンを読む |
-| フェーズ | 4 | 4 |
+| | このキット |
+|---|---|
+| 構成 | Kotlin + Compose（単一モジュール）+ Room。サーバー無し |
+| 外部通信 | 端末から NDL / Google Books を直接 |
+| 認証 | 無し（端末の画面ロックに任せる） |
+| スキャン | CameraX + ML Kit（モデル同梱） |
+| 動作確認 | 画面なしのエミュレータ（`bin/emulator.sh`） |
+| 配布 | debug 版を `adb install`（デモ用途） |
+| 秘密情報 | Gradle がビルド時にキーチェーンを読む |
+| フェーズ | 4 |
 
 ## 方針
 
 テンプレートの範囲を変えるときは、次を崩さない。技術の細部は `my-app/docs/` が正。
 
 - 利用者 1 人が自分の端末に入れて使う。ストアには公開しない。
-- 端末内で完結する。自前のサーバーは持たず、外部通信は NDL / Google Books を端末から直接呼ぶだけ
-  （Rails 版の HTTPS・Docker・ログインを持ち込まないため）。
-- 認証は持たない（端末の画面ロックに任せる）。Rails 版からのデータ移行はしない。
+- 端末内で完結する。自前のサーバーは持たず、外部通信は NDL / Google Books を端末から直接呼ぶだけ。
+- 認証は持たない（端末の画面ロックに任せる）。
 - 配布は debug 版の `adb install`（release のビルド設定は作らない）。
 - 雛形はビルド基盤（wrapper・`*.gradle.kts`・`libs.versions.toml`・`gradle.properties`）だけ同梱し、`app/` は Phase 1 で生成する。版はキットで固定する。
 
