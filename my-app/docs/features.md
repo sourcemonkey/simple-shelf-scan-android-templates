@@ -121,7 +121,8 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
 | 背面カメラが無い | カメラが見つかりません |
 | それ以外の失敗 | カメラを使えません（<例外のクラス名>） |
 
-- 背面カメラ（`CameraSelector.DEFAULT_BACK_CAMERA`）を使う。起動したら、対応していればズーム倍率を 2（`zoomState` の min〜max に収める）にする。
+- 背面カメラ（`CameraSelector.DEFAULT_BACK_CAMERA`）を等倍で使う（ズームすると機種によってバーコードが見切れる）。
+  `setZoomRatio` / `setLinearZoom` は呼ばず、ピンチでのズームも `isPinchToZoomEnabled = false` で切る。
   フォーカスは CameraX の既定（連続 AF）に任せる。
 - 「停止」・タブの切り替え・画面を離れたとき（`DisposableEffect` / ライフサイクル）にカメラを止める（`unbind()`）。
   タブの切り替え・画面を離れた・アプリが背面に回った（`ON_STOP`）ときは、起動中か起動後なら状態表示を「停止しました」にし、
