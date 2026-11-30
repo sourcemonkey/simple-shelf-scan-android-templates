@@ -105,7 +105,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 見出し | 手入力で登録 |
 | 「ISBN で探す」 | フォームの上に `TextButton`「ISBN で探す」（右寄せ。上からこのボタン・エラー・入力欄）。戻る履歴に `LookupRoute` があればそこまで戻る（`popBackStack<LookupRoute>(inclusive = false)`）。無ければ登録画面を閉じてから「ISBN で探す」タブへ切り替える |
 | エラー | フォームの上に `errorContainer` 色の `Card` で `BookValidator` の文言を 1 行ずつ |
-| 入力欄 | `OutlinedTextField`、ラベルは ISBN・書名・著者・出版社・出版日。ISBN は数字キーボード、出版日のプレースホルダー「YYYY / YYYY-MM / YYYY-MM-DD」。`BookNewRoute(isbn)` は ISBN の初期値にする |
+| 入力欄 | `OutlinedTextField`、ラベルは ISBN・書名・著者・出版社・出版日。ISBN は `KeyboardType.Ascii`（ISBN-10 の末尾 `X` を打てるように）、出版日のプレースホルダー「YYYY / YYYY-MM / YYYY-MM-DD」。`BookNewRoute(isbn)` は ISBN の初期値にする |
 | ボタン | 左から「キャンセル」（`TextButton`。前の画面へ戻る）「保存」（`Button`） |
 | 保存後 | 詳細へ移り（登録画面は戻る履歴から外す）、スナックバー「登録しました: <書名>」 |
 
