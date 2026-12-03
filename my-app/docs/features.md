@@ -128,7 +128,9 @@ CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置�
   タブの切り替え・画面を離れた・アプリが背面に回った（`ON_STOP`）ときは、起動中か起動後なら状態表示を「停止しました」にし、
   それ以外は変えない。戻っても自動では起動しない。
 - 起動後でないときの「キャンセルする」は結果カードだけを消し、状態表示は変えない。
-- `bindToLifecycle` が例外なく戻った時点を「起動後」とする。それまでの例外だけを「背面カメラが無い」「それ以外の失敗」にし、
+- 起動は `ProcessCameraProvider.getInstance(context)` の完了を待つ → `hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)` が `false` なら「背面カメラが無い」
+  → `controller.bindToLifecycle(owner)` の順に行う（`LifecycleCameraController.bindToLifecycle` はカメラが無くても例外を投げない）。
+  `bindToLifecycle` が例外なく戻った時点を「起動後」とする。それまでの例外は「それ以外の失敗」にし、
   その後に非同期で起きるカメラの失敗は監視しない。
 - 「カメラを使えません（<例外のクラス名>）」は、起動の失敗が `ExecutionException` に包まれていれば原因の例外の単純名を出す。
 - 起動中・起動後の「カメラを起動」は何もしない。

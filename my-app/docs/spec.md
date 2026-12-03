@@ -77,6 +77,7 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
   `NavHost` に `padding(innerPadding).consumeWindowInsets(innerPadding)` を付ける。下部タブを隠す画面では `SnackbarHost` に
   `navigationBarsPadding()` を付ける。各画面は自分の `Scaffold` で `TopAppBar` を出す。
 - スナックバーは `ShelfScanApp` の `SnackbarHostState` 1 つで出し、画面を移った後も表示が続くようにする。
+  コールバックの中で文言を取るときは `LocalResources.current.getString(...)` を使う（`LocalContext.current` 経由は Android Lint のエラー）。
 - 入力欄のある画面（手入力で登録・ISBN で探す）は、内容を縦スクロールの `Column` に置いて `imePadding()` を付ける（キーボードに隠れない）。
 
 ### 本棚（`BooksRoute`）
@@ -135,6 +136,8 @@ Navigation Compose の型安全なルート（`@Serializable` の `object` / `da
 | 押せる要素の大きさ | 最小 48dp（Material の既定のコンポーネントを使えば満たす） |
 
 ## テスト（`app/src/test/`。JUnit 4 の JVM テストだけ）
+
+テスト関数名は英語の camelCase にする（ktlint が日本語の名前を通さない）。
 
 - `Isbn`: ISBN-13（978 / 979）/ チェックディジット誤り / ISBN-10 → 13（末尾 `X` を含む。例: `080442957X` → `9780804429573`）/
   ハイフン・空白 / 桁数違い / 空・`null`。
