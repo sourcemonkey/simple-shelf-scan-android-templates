@@ -90,6 +90,7 @@
 CameraX の `LifecycleCameraController` + `PreviewView`（`AndroidView` で置く）と、
 `MlKitAnalyzer`（`androidx.camera:camera-mlkit-vision`）+ ML Kit の `BarcodeScanning`（モデル同梱版）。
 `BarcodeScannerOptions` は `FORMAT_EAN_13` だけ。解析の座標系は `ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED`（`CameraController` の同名の定数は非推奨）。
+`LocalLifecycleOwner` は `androidx.lifecycle.compose` から import する（`androidx.compose.ui.platform` のものは非推奨）。
 
 ### 権限
 
