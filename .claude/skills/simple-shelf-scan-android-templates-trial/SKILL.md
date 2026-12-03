@@ -1,6 +1,9 @@
 ---
+name: simple-shelf-scan-android-templates-trial
 description: トライアル（bin/run-trial.sh）を実行し、終了か停止の後に問題点を洗い出す
 argument-hint: <開始フェーズ> [<終了フェーズ>]
+disable-model-invocation: true
+allowed-tools: Bash(bin/run-trial.sh *), Bash(python3 .claude/skills/simple-shelf-scan-android-templates-trial/scripts/digest.py *)
 ---
 
 対象: `$ARGUMENTS`（`<開始> [<終了>]`。空なら使い方を示して終える）
@@ -20,7 +23,8 @@ export PATH="$(mise bin-paths -C my-app | paste -sd: -):$ANDROID_HOME/emulator:$
 次を 1 回の呼び出しでまとめて取り、`prompts/trial-phase.md` の前提条件 1・2 の表と照合する。
 合わなければ実行せず、どの期待とどう違ったかを報告して終える。
 
-- `git rev-parse HEAD`（開始コミットとして控える）と `git status --short --untracked-files=no`
+- `git rev-parse HEAD`（開始コミット）と `date +%Y%m%d-%H%M%S`（開始時刻）。どちらも 3 で使うので控える
+- `git status --short --untracked-files=no`
 - `my-app/app/build.gradle.kts` の有無
 - `my-app/bin/doctor.sh` の終了コード
 
@@ -33,19 +37,34 @@ export PATH="$(mise bin-paths -C my-app | paste -sd: -):$ANDROID_HOME/emulator:$
 
 ## 3. 洗い出し
 
-対象の各フェーズについて、`run-trial.sh` の出力 1 行目の `ログ:` にあるディレクトリ（`CC_TRIAL_LOG_DIR`。既定は
-`~/claude-trial-logs/simple-shelf-scan-android`）の `phase<N>-*.log` の最新を一次情報にする。
-1 行目の `transcript=` がそのセッションのトランスクリプト（JSONL。`grep` / `jq` で引く）。
+まず要約を出す（ログの置き場は `CC_TRIAL_LOG_DIR`。既定は `~/claude-trial-logs/simple-shelf-scan-android`）:
+
+```
+python3 .claude/skills/simple-shelf-scan-android-templates-trial/scripts/digest.py <開始> <終了> --after <開始時刻> --since <開始コミット>
+```
+
+出力はフェーズごとの結末・報告の必須項目・ツールのエラー（前回との比較つき）・書き込んだファイル、
+開始コミット以降のコミットの対象ファイルと警告。⚠️ と ❌ は判定が粗いので、該当箇所を自分で読んで確かめる。
+細部はトランスクリプト（JSONL。要約に載るパス）を `grep` / `jq` で引く。
+
+要約に加えて、次を調べる。
 
 | 観点 | 調べること |
 |---|---|
-| 結末 | `[phase-result]` の値、`run-trial.sh` の出力の中断理由 |
 | 完了の妥当性 | `status=ok` でも、手順書の完了基準のうちコマンドで確かめられるもの（`bin/ci`・`git check-ignore`・`app/schemas/` 等）を `my-app/` で実行して照合する（上のパスを足す）。エミュレータでの確認は `bin/emulator.sh start` → `install` → `launch` → `dump` で手順書の期待と照合し、`stop` で止める |
-| 報告の不備 | `prompts/trial-phase.md`「報告」の必須項目の欠け・空欄 |
-| ツールのエラー | ログ末尾の `[tool-errors]` の各件の原因。`prompts/trial-phase.md`「ツールの制約」や手順書の書き方で防げたか |
-| トライアルのコミット | `git log <開始コミット>..HEAD` の各コミットの対象ファイルと本文。`my-app/app/` など生成物の混入、指示ファイルへの経緯の記述 |
-| `patches/` | 新しくできたファイル。手順書の欠陥 / 誤読を招く書き方 / モデル能力の限界 / 道具の不具合 に切り分ける |
-| 直前の修正の効果 | 同じフェーズの 1 つ前のログで報告された問題が、今回再現したか |
+| 結末が ok 以外 | `run-trial.sh` の出力の中断理由と、トランスクリプトの最後の数手 |
+| ツールのエラー | 各件の原因。`prompts/trial-phase.md`「ツールの制約」や手順書の書き方で防げたか。「再発」は直前の修正が効いていない |
+| テンプレートの書き換え | 「書き込んだファイル」のテンプレート・キットの各件が、`prompts/trial-phase.md`「記録と修正」で許された範囲か |
+| `patches/` | 新しいファイルを次の 4 つに切り分ける |
+
+`patches/` の分類:
+
+| 分類 | 判断の目安 |
+|---|---|
+| 手順書の欠陥 | 手順書・docs に必要な値や手順が無い、または食い違っている |
+| 誤読を招く書き方 | 書いてはあるが、二通りに読めるか、読み落としやすい位置にある |
+| モデル能力の限界 | 書いてあり一通りにしか読めないのに、従わなかった |
+| 道具の不具合 | 権限・フック・`run-trial.sh`・Android SDK・エミュレータ・ホスト環境が原因 |
 
 ## 4. 報告
 

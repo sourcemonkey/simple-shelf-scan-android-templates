@@ -30,7 +30,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 .
 ├── CLAUDE.md                  ← キット開発のルール
 ├── .claude/settings.json      ← ヘッドレストライアル用の許可リストとフックの登録（ルートで起動したとき）
-├── .claude/commands/          ← /simple-shelf-scan-android-templates-trial
+├── .claude/skills/            ← /simple-shelf-scan-android-templates-trial（トライアルの実行と洗い出し。要約スクリプトつき）
 ├── .claude/hooks/             ← 大きいファイルの全文読みを止める（shunt-lite）・5 時間枠の超過時に待つ（limit-guard）
 ├── .claude/agents/            ← bulk-reader（止められたファイルの要点を答える読み取り役）
 ├── bin/
@@ -100,6 +100,12 @@ bin/run-trial.sh 3 4
 
 ```
 /simple-shelf-scan-android-templates-trial 1 4
+```
+
+洗い出しの材料（結末・報告の欠け・ツールのエラーの前回比・コミットの警告）は、単独でも出せます:
+
+```sh
+python3 .claude/skills/simple-shelf-scan-android-templates-trial/scripts/digest.py 1 4 --since <開始コミット>
 ```
 
 ### 完成したアプリを独立させる
