@@ -1,7 +1,9 @@
 // トライアルの子セッション（bin/run-trial.sh が --plugin-dir で読み込む）だけで動く。
 // ① ヘッドレスで拒否されるコマンドの形を、直せるものは書き換えて通し、直せないものは代わりの書き方を添えて止める。
+// ② my-app/docs/*.md の節だけを返すツール docs_section を足す（ファイルを丸ごと読まずに済ませる）。
 // ③ 報告の最終行 `[phase-result] ...` が無いままターンを終えようとしたら、書き足させる。
 import type { Register } from 'claude-code'
+import { answerDocsSection } from './docs'
 import { planHeredoc } from './heredoc'
 import { argv, expandBraces, normalize, parse, redirectTargets, resolve } from './shell'
 
@@ -18,8 +20,44 @@ const BUILD_TOOLS = ['aapt', 'aapt2', 'apkanalyzer', 'd8', 'zipalign', 'apksigne
 // 末尾の `; echo "exit=$?"` など。終了コードはツール結果で分かるので外して実行し、注記で返す
 const EXIT_ECHO = /\s*(?:;|&&|\|\|)\s*echo\s+(?:"[^"$]*\$\?[^"$]*"|[^\s'"$;&|]*\$\?[^\s'"$;&|]*)\s*$/
 
+const DOCS_TOOL = {
+  name: 'docs_section',
+  description:
+    'my-app/docs/*.md（setup.md・spec.md・features.md）から、見出し（## / ###）の節だけを返す。下位の見出しを含む。' +
+    '手順書が「docs/spec.md「パッケージ構成」」のように節を指すときは、ファイルを Read せずにこれで読む。' +
+    'heading は見出しの文字列か、その一部（「」や ` は不要）。省くか見つからなければ見出しの一覧を返す。',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      file: { type: 'string', description: 'docs/ のファイル名（例: spec.md）' },
+      heading: { type: 'string', description: '見出し（例: パッケージ構成）。省くと見出しの一覧' },
+    },
+    required: ['file'],
+  },
+  isDeferred: false,
+  isReadOnly: true,
+  isConcurrencySafe: true,
+} as const
+
 export const register: Register = on => {
   let stopBlocks = 0
+
+  on('session.start', async ($, e, next) => {
+    await $.tool.register(DOCS_TOOL)
+
+    return next(e)
+  })
+
+  on('tool.call', { tool: 'mcp__trial-guard__docs_section' }, async ($, e) => {
+    const docs = normalize($.plugin.root + '/../..') + '/my-app/docs'
+    const answer = await answerDocsSection(
+      e as { file?: unknown; heading?: unknown },
+      async name => $.fs.read(`${docs}/${name}`).catch(() => null),
+      async () => (await $.fs.list(docs).catch(() => [])).filter(f => f.name.endsWith('.md')).map(f => f.name),
+    )
+
+    return { result: answer.text, ...(answer.isError ? { isError: true } : {}) }
+  }).catch(() => ({ deny: 'trial-guard: docs_section が失敗した。my-app/docs/ のファイルを Read で読む' }))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const root = normalize($.plugin.root + '/../..')
