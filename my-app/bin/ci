@@ -2,6 +2,7 @@
 #
 # 一括検査（整形・Android Lint・JVM 上のテスト・debug ビルド）。エミュレータは使わない。
 # 完了報告の前に終了コード 0 にする。
+# 表示は要点だけ（成功: Kotlin の警告と 1 行。失敗: 失敗したタスクとエラーの行）。Gradle の全出力は build/ci.log。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -9,5 +10,43 @@ cd "$(dirname "$0")/.."
 # テストとビルドは API キー無しで行う（キーチェーンを読みに行かない）
 export GOOGLE_BOOKS_API_KEY=""
 
-./gradlew --console=plain ktlintCheck lintDebug testDebugUnitTest assembleDebug
-echo "✅ bin/ci: すべて通りました"
+LOG=build/ci.log
+mkdir -p build
+
+status=0
+# --continue: 失敗したタスクに依存しないタスク（ktlint・Lint・テスト）も走らせ、指摘を 1 回でまとめて出す
+./gradlew --console=plain --continue ktlintCheck lintDebug testDebugUnitTest assembleDebug > "${LOG}" 2>&1 || status=$?
+
+# 絶対パス・file:// を外して my-app/ からの相対パスにする
+shorten() { sed -e "s|file://||g" -e "s|${PWD}/||g"; }
+
+if [ "${status}" -eq 0 ]; then
+  grep '^w: ' "${LOG}" | shorten || true
+  echo "✅ bin/ci: すべて通りました"
+  exit 0
+fi
+
+awk '
+  # 失敗したタスク
+  /^> Task .* FAILED$/                     { print; hit = 1; next }
+  # Kotlin のコンパイルエラー
+  /^e: /                                   { print; hit = 1; next }
+  # ktlint の指摘（path:line:col 内容）
+  /\.kts?:[0-9]+:[0-9]+ /                  { print; hit = 1; next }
+  # Android Lint のエラー（path:line: Error: 内容 [Id]）と、続く該当行・~~~ の 2 行
+  /^[^ \t].*: Error: /                    { print; lint = 2; hit = 1; next }
+  lint > 0                                 { print; lint--; next }
+  # テストの失敗（Class > method FAILED）と、続く字下げされた原因の行（3 行まで）
+  / > .* FAILED$/                          { print; test = 3; hit = 1; next }
+  test > 0 && /^    /                      { print; test--; next }
+  { test = 0 }
+  /^[0-9]+ tests? completed, [0-9]+ failed/ { print; next }
+  # 上のどれにも当たらない失敗（ビルドスクリプトの誤りなど）に備えて「What went wrong」を取っておく
+  /^\* What went wrong:/                   { wrong = 1; next }
+  /^\* Try:/                               { wrong = 0; next }
+  wrong && n < 15                          { other[++n] = $0 }
+  END { if (!hit) for (i = 1; i <= n; i++) print other[i] }
+' "${LOG}" | awk '!seen[$0]++' | shorten
+
+echo "❌ bin/ci: 失敗しました（終了コード ${status}）。Gradle の全出力: ${LOG}"
+exit "${status}"
