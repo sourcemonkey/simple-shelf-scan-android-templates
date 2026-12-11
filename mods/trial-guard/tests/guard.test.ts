@@ -27,7 +27,7 @@ test('そのまま通す形', async () => {
 
 test('止める形', async () => {
   for (const c of [
-    './gradlew test; echo $?',
+    'ls $HOME',
     'echo ${PIPESTATUS[0]}',
     'cd app',
     'cd my-app && pwd',
@@ -59,6 +59,15 @@ test('直せる形は書き換える', async () => {
   expect(rewritten('mkdir -p app/src/{data,domain}/x')).toBe('mkdir -p app/src/data/x app/src/domain/x')
   expect(rewritten('ls a/{b,c} && ls d')).toBe('ls a/b a/c && ls d')
   expect(rewritten("echo '{a,b}'")).toBe("echo '{a,b}'")
+})
+
+test('末尾の echo $? は外して終了コードを注記する', async () => {
+  expect(judge('bin/doctor.sh; echo "exit=$?"')).toEqual({ command: 'bin/doctor.sh', why: '末尾の `echo $?` を外した', reportsExit: true })
+  expect(judge('./gradlew test && echo $?')).toEqual({ command: './gradlew test', why: '末尾の `echo $?` を外した', reportsExit: true })
+  expect(rewritten('mkdir -p a/{b,c}; echo "rc: $?"')).toBe('mkdir -p a/b a/c')
+  expect(denied('rm x; echo $?')).toBe(true)
+  expect(denied('echo $?')).toBe(true)
+  expect(denied('ls; echo "$HOME $?"')).toBe(true)
 })
 
 test('Bash の書き換えは実行されたコマンドに届く', async ($, on) => {

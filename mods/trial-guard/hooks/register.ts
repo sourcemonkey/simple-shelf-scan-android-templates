@@ -14,6 +14,8 @@ const INTERPRETERS: Record<string, string[]> = {
   python: ['-c'], python3: ['-c'], node: ['-e', '--eval'], ruby: ['-e'], perl: ['-e'],
 }
 const BUILD_TOOLS = ['aapt', 'aapt2', 'apkanalyzer', 'd8', 'zipalign', 'apksigner']
+// 末尾の `; echo "exit=$?"` など。終了コードはツール結果で分かるので外して実行し、注記で返す
+const EXIT_ECHO = /\s*(?:;|&&|\|\|)\s*echo\s+(?:"[^"$]*\$\?[^"$]*"|[^\s'"$;&|]*\$\?[^\s'"$;&|]*)\s*$/
 
 export const register: Register = on => {
   let stopBlocks = 0
@@ -27,11 +29,12 @@ export const register: Register = on => {
     if (verdict.command === e.command) return next(e)
     const ran = await next({ ...e, command: verdict.command })
     if ('deny' in ran) return ran
-
-    return {
-      ...ran,
-      context: [...(ran.context ?? []), `trial-guard: 実行したのは \`${verdict.command}\`（${verdict.why}）`],
+    const notes = [`trial-guard: 実行したのは \`${verdict.command}\`（${verdict.why}）`]
+    if (verdict.reportsExit) {
+      notes.push(ran.isError === true ? 'trial-guard: 終了コードは 0 以外（結果の Exit code を見る）' : 'trial-guard: 終了コード 0')
     }
+
+    return { ...ran, context: [...(ran.context ?? []), ...notes] }
   }).catch(($, e, next) => next(e))
 
   on('tool.call', { tool: ['Read', 'Write', 'Edit', 'NotebookEdit'] }, async ($, e, next) => {
@@ -72,9 +75,17 @@ const isTmp = (path: string): boolean => /^\/(?:private\/)?tmp(?:\/|$)/.test(pat
 
 type Paths = { cwd: string; root: string; myApp: string }
 
-type Verdict = { deny: string } | { command: string; why: string }
+type Verdict = { deny: string } | { command: string; why: string; reportsExit?: true }
 
 export const judgeBash = (command: string, paths: Paths): Verdict => {
+  const exitEcho = EXIT_ECHO.exec(command)
+  if (exitEcho && exitEcho.index > 0) {
+    const inner = judgeBash(command.slice(0, exitEcho.index), paths)
+    if ('deny' in inner) return inner
+    const why = [inner.why, '末尾の `echo $?` を外した'].filter(w => w !== '').join('・')
+
+    return { command: inner.command, why, reportsExit: true }
+  }
   const parsed = parse(command)
   if (!parsed.isBalanced) return { command, why: '' }
   if (parsed.hasExpansion) {
