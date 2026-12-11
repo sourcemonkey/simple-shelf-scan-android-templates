@@ -2,6 +2,7 @@
 // ① ヘッドレスで拒否されるコマンドの形を、直せるものは書き換えて通し、直せないものは代わりの書き方を添えて止める。
 // ③ 報告の最終行 `[phase-result] ...` が無いままターンを終えようとしたら、書き足させる。
 import type { Register } from 'claude-code'
+import { planHeredoc } from './heredoc'
 import { argv, expandBraces, normalize, parse, redirectTargets, resolve } from './shell'
 
 const SAFE_WORD = /^[A-Za-z0-9_./@%+:-]*$/
@@ -24,6 +25,27 @@ export const register: Register = on => {
     const root = normalize($.plugin.root + '/../..')
     const myApp = root + '/my-app'
     const cwd = await $.session.cwd()
+    const plan = planHeredoc(e.command, cwd, myApp)
+    if (plan) {
+      const rel = (p: string) => p.slice(myApp.length + 1)
+      const failed: string[] = []
+      if (plan.dirs.length > 0) {
+        // Bash はセッションの作業ディレクトリで動くので、絶対パスで渡す
+        const made = await $.tool.call({ tool: 'Bash', command: 'mkdir -p ' + plan.dirs.join(' ') })
+        if ('deny' in made || made.isError === true) failed.push('mkdir -p ' + plan.dirs.map(rel).join(' '))
+      }
+      const written: string[] = []
+      for (const f of plan.files) {
+        const w = await $.tool.call({ tool: 'Write', file_path: f.path, content: f.content })
+        if ('deny' in w) failed.push(`${rel(f.path)}: ${w.deny}`)
+        else if (w.isError === true) failed.push(`${rel(f.path)}: ${JSON.stringify(w.result).slice(0, 300)}`)
+        else written.push(rel(f.path))
+      }
+      const summary = `trial-guard: ヒアドキュメントの代わりに Write で書いた（my-app/ から）: ${written.join(', ') || 'なし'}`
+      if (failed.length > 0) return { deny: `${summary}。失敗: ${failed.join(' / ')}` }
+
+      return { result: { stdout: '', stderr: '', interrupted: false }, context: [summary] }
+    }
     const verdict = judgeBash(e.command, { cwd, root, myApp })
     if ('deny' in verdict) return { deny: `trial-guard: ${verdict.deny}` }
     if (verdict.command === e.command) return next(e)
