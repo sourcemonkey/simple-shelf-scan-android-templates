@@ -38,6 +38,7 @@ Claude Code に「Kotlin + Jetpack Compose・端末内で完結する Android �
 │   ├── reset-phase.sh         ← my-app/ を Phase N の直前に戻す
 │   └── init-project.sh        ← 完成した my-app/ を独立したリポジトリとしてコピー
 ├── prompts/trial-phase.md     ← ヘッドレス実行用プロンプト
+├── mods/trial-guard/          ← トライアルの子セッションだけが読み込む mod（拒否される形の書き換え・停止、結果マーカーの確認）
 ├── patches/                   ← ヘッドレス実行からの申し送り（issue-*.md）
 └── my-app/                    ← 生成するアプリのルート
     ├── CLAUDE.md              ← プロジェクトのルール（scaffold-only 範囲はコピー時に削除）

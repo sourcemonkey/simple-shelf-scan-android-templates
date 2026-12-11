@@ -53,7 +53,7 @@ python3 .claude/skills/simple-shelf-scan-android-templates-trial/scripts/digest.
 |---|---|
 | 完了の妥当性 | `status=ok` でも、手順書の完了基準のうちコマンドで確かめられるもの（`bin/ci`・`git check-ignore`・`app/schemas/` 等）を `my-app/` で実行して照合する（上のパスを足す）。エミュレータでの確認は `bin/emulator.sh start` → `install` → `launch` → `dump` で手順書の期待と照合し、`stop` で止める |
 | 結末が ok 以外 | `run-trial.sh` の出力の中断理由と、トランスクリプトの最後の数手 |
-| ツールのエラー | 各件の原因。`prompts/trial-phase.md`「ツールの制約」や手順書の書き方で防げたか。「再発」は直前の修正が効いていない |
+| ツールのエラー | 各件の原因。`mods/trial-guard/` の判定・`prompts/trial-phase.md`「ツールの制約」・手順書の書き方で防げたか。「再発」は直前の修正が効いていない |
 | テンプレートの書き換え | 「書き込んだファイル」のテンプレート・キットの各件が、`prompts/trial-phase.md`「記録と修正」で許された範囲か |
 | `patches/` | 新しいファイルを次の 4 つに切り分ける |
 
